@@ -314,7 +314,7 @@ input[role=switch]:checked::after{transform:translateX(17px)}
 .mk-legend button i{width:10px;height:10px;border-radius:50%}
 .mk-legend em{font-style:normal;color:var(--sub);font-variant-numeric:tabular-nums}
 .lg-l,.lg-m,.lg-b{display:inline-block;width:20px;height:0;margin-right:7px;vertical-align:middle;border-top:2px solid var(--blue)}
-.lg-m{border-top:2px dashed var(--gold)}
+.lg-m{border-top:3px solid var(--gold)}
 .lg-b{height:10px;border:0;border-radius:3px;background:rgba(255,209,102,.22)}
 .mk-chart{position:relative;touch-action:pan-y}
 .mk-chart svg{display:block;width:100%}
@@ -326,10 +326,11 @@ input[role=switch]:checked::after{transform:translateX(17px)}
 .mk-chart .ax.tl{fill:rgba(255,209,102,.85);font-weight:600}
 .mk-chart .ln{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 .mk-chart .fut{fill:rgba(255,209,102,.035)}
-.mk-chart .band{fill:rgba(255,209,102,.16)}
-.mk-chart .mid{fill:none;stroke:var(--gold);stroke-width:2;stroke-dasharray:5 5}
+.mk-chart .band{fill:rgba(255,209,102,.13)}
+.mk-chart .mid{fill:none;stroke:var(--gold);stroke-width:2.6;stroke-linejoin:round}
+.mk-chart .ax.gate{fill:#fff;font-weight:650}
 .mk-chart .today{stroke:rgba(255,255,255,.35);stroke-width:1;stroke-dasharray:2 4}
-.mk-chart .aw{stroke:#fff;stroke-width:2}
+.mk-chart .aw{stroke:rgba(255,255,255,.55);stroke-width:1.2;stroke-dasharray:3 4}
 .mk-chart .awd{fill:#fff;stroke:#0b1215;stroke-width:2}
 .mk-chart .xh{stroke:rgba(255,255,255,.5);stroke-width:1}
 .mk-tip{position:absolute;top:8px;z-index:2;pointer-events:none;padding:9px 12px;border-radius:12px;background:rgba(5,9,10,.92);border:1px solid var(--line2);font-size:12.5px;white-space:nowrap;box-shadow:0 12px 30px -10px #000}

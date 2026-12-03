@@ -1,5 +1,5 @@
 /* Market: the official prices behind the cost estimate.
-   One chart: today's fit-out re-priced through every month since 2000, and the band the past allows for the next three years.
+   One chart: today's fit-out re-priced through every month since 2000, and its projected path to the month the tender closes.
    One board: every series that drives a package, read live. Click any tile to put it on the chart. */
 (function () {
   "use strict";
@@ -52,16 +52,24 @@
     for (var i = Math.max(v.firstI, v.lastI - 120); i <= v.lastI; i++) { var x = v.f[i]; if (x == null) continue; if (x < lo) lo = x; if (x > hi) hi = x; }
     var now = v.f[v.lastI]; return { lo: lo, hi: hi, pos: hi > lo ? (now - lo) / (hi - lo) : 0.5 };
   }
-  /* the band: every change this same series made over h months in the lookback window; the middle, and the range that held eight times in ten */
+  /* the projected path: every change this same series made over h months in the lookback window. mid = the middle one (the path),
+     lo2..hi2 = the middle half (drawn), lo..hi = eight in ten (quoted on the pointer and in the method note) */
   function fan(v) {
-    var H = K.horizon, from = Math.max(v.firstI, v.lastI - K.lookback), lo = [], mid = [], hi = [], n = 0;
+    var H = K.horizon, from = Math.max(v.firstI, v.lastI - K.lookback), lo = [], mid = [], hi = [], lo2 = [], hi2 = [], n = 0;
     for (var h = 1; h <= H; h++) {
       var r = [];
       for (var i = from; i + h <= v.lastI; i++) if (v.f[i] > 0 && v.f[i + h] != null) r.push(v.f[i + h] / v.f[i]);
       r.sort(function (a, b) { return a - b; }); if (h === 12) n = r.length;
-      lo.push(quant(r, 0.1)); mid.push(quant(r, 0.5)); hi.push(quant(r, 0.9));
+      lo.push(quant(r, 0.1)); mid.push(quant(r, 0.5)); hi.push(quant(r, 0.9)); lo2.push(quant(r, 0.25)); hi2.push(quant(r, 0.75));
     }
-    return { lo: lo, mid: mid, hi: hi, from: from, n: n };
+    return { lo: lo, mid: mid, hi: hi, lo2: lo2, hi2: hi2, from: from, n: n };
+  }
+
+  /* the part of the cost range closed by decisions and answers before a tender opens: same arithmetic as "Why the range is this wide" */
+  function cleared() {
+    var m = A.calc(), g = 0;
+    m.secs.forEach(function (s) { s.lines.forEach(function (l) { if (!l.off && (l.kind === "C" || l.kind === "A")) g += l.high - l.low; }); });
+    var conGap = m.high.con - m.low.con; return conGap ? g * (m.high.total - m.low.total) / conGap : 0;
   }
 
   /* ---------- three orders, worked out from the figures ---------- */
@@ -79,11 +87,11 @@
         esc(hot.v.d.where) + " ride on it, about " + A.short(b.con * hot.w) + " of your cost. Ask tenderers to hold that price from tender to order, and keep the tender validity short." +
         "<button type='button' class='linkbtn' data-focus='" + hot.v.id + "'>Show it on the chart ›</button></li>";
     }
-    var h = 12, mid = b.con * (f.mid[h - 1] - 1), lo = b.con * (f.lo[h - 1] - 1), hi = b.con * (f.hi[h - 1] - 1);
-    out += "<li class='order time'><em>What a year of waiting costs</em><b>" + signed(mid) + " on the middle path.</b>" +
-      "Over the last " + Math.round((vb.lastI - f.from) / 12) + " years, twelve months moved this same basket between " + signed(lo) + " and " + signed(hi) + " eight times in ten. " +
-      "That is about " + signed(mid / 12) + " for each month the builder's appointment slips." +
-      "<button type='button' class='linkbtn' data-focus='basket'>Set the appointment month ›</button></li>";
+    var h = award, mid = b.con * (f.mid[h - 1] - 1), cl = cleared();
+    out += "<li class='order time'><em>Design and approvals first, then tender</em><b>" + signed(mid) + " projected price movement in the " + h + " months to tender.</b>" +
+      "That is the projected path of official prices on today's " + A.short(b.con) + " of construction. In the same months your decisions and answers close about " + A.short(cl) + " of the range in the cost estimate. " +
+      "A tender called before then is priced with that range still open." +
+      "<button type='button' class='linkbtn' data-focus='basket'>Set the tender month ›</button></li>";
     var u = view("usd"), us = span10(u), uy = chg(u, 12);
     out += "<li class='order fx'><em>For the machines you buy</em><b>US$1 costs S$" + u.f[u.lastI].toFixed(4) + (us.pos < 0.1 ? ", close to its lowest in 10 years" : us.pos > 0.9 ? ", close to its highest in 10 years" : "") + ".</b>" +
       "Ten-year range S$" + us.lo.toFixed(4) + " to S$" + us.hi.toFixed(4) + (uy != null ? "; " + (uy < 0 ? "down " : "up ") + Math.abs(uy * 100).toFixed(1) + "% in a year" : "") + ". " +
@@ -137,13 +145,13 @@
       for (var i = s; i <= l.v.lastI; i++) { var x = l.v.f[i]; if (x == null) continue; x /= base; l.pts.push([i, x]); if (x < lo) lo = x; if (x > hi) hi = x; }
     });
     var now = v0.f[v0.lastI];
-    if (f) { f.lo.forEach(function (q) { if (q * now < lo) lo = q * now; }); f.hi.forEach(function (q) { if (q * now > hi) hi = q * now; }); }
+    if (f) { f.lo2.forEach(function (q) { if (q * now < lo) lo = q * now; }); f.hi2.forEach(function (q) { if (q * now > hi) hi = q * now; }); }
     var padv = (hi - lo) * 0.08 || 1; lo -= padv; hi += padv;
     var X = function (i) { return L + (i - i0) / (i1 - i0) * pw; }, Y = function (x) { return T + (1 - (x - lo) / (hi - lo)) * ph; };
     var fmt = comparing ? function (x) { return x.toFixed(0); } : function (x) { return v0.money ? A.short(x) : mk.fmt(v0.d, x); };
     var s = "<svg viewBox='0 0 " + W + " " + Hh + "' height='" + Hh + "' role='img' aria-label='" + esc(comparing ? "Comparison of selected series" : v0.name) + " over time'>";
     var keep = []; /* heights already taken by the end-of-line and end-of-band labels */
-    if (f) { keep.push(Y(now * f.hi[f.hi.length - 1]), Y(now * f.lo[f.lo.length - 1])); }
+    if (f) { keep.push(Y(now * f.mid[f.mid.length - 1])); }
     else lines.forEach(function (l) { keep.push(Y(l.pts[l.pts.length - 1][1])); });
     ticks(lo, hi, 5).forEach(function (t) {
       var yy = Y(t), clash = keep.some(function (k) { return Math.abs(k - yy) < 14; });
@@ -153,19 +161,20 @@
     for (var y = y0; y <= y1; y += stepY) { var xx = X(y * 12); s += "<line class='g v' x1='" + xx.toFixed(1) + "' x2='" + xx.toFixed(1) + "' y1='" + T + "' y2='" + (T + ph) + "'/><text class='ax' text-anchor='middle' x='" + xx.toFixed(1) + "' y='" + (Hh - 7) + "'>" + (2000 + y) + "</text>"; }
     if (f) {
       var xe = X(end), band = "M" + xe.toFixed(1) + "," + Y(now).toFixed(1), midp = band, k;
-      for (k = 0; k < f.hi.length; k++) band += "L" + X(end + k + 1).toFixed(1) + "," + Y(now * f.hi[k]).toFixed(1);
-      for (k = f.lo.length - 1; k >= 0; k--) band += "L" + X(end + k + 1).toFixed(1) + "," + Y(now * f.lo[k]).toFixed(1);
+      for (k = 0; k < f.hi2.length; k++) band += "L" + X(end + k + 1).toFixed(1) + "," + Y(now * f.hi2[k]).toFixed(1);
+      for (k = f.lo2.length - 1; k >= 0; k--) band += "L" + X(end + k + 1).toFixed(1) + "," + Y(now * f.lo2[k]).toFixed(1);
       for (k = 0; k < f.mid.length; k++) midp += "L" + X(end + k + 1).toFixed(1) + "," + Y(now * f.mid[k]).toFixed(1);
       s += "<rect class='fut' x='" + xe.toFixed(1) + "' y='" + T + "' width='" + (L + pw - xe).toFixed(1) + "' height='" + ph + "'/>" +
-        (W < 560 ? "" : "<text class='ax tl' x='" + (xe + 8).toFixed(1) + "' y='" + (T + 14) + "'>Next 3 years: what the past allows</text>") +
+        (W < 560 ? "" : "<text class='ax tl' x='" + (xe + 8).toFixed(1) + "' y='" + (T + 14) + "'>Next 3 years: projected path</text>") +
         "<path class='band' d='" + band + "Z'/><path class='mid' d='" + midp + "'/>";
       var last = f.mid.length - 1;
-      s += "<text class='ax fl' x='" + (L + pw + 8) + "' y='" + (Y(now * f.hi[last]) + 4).toFixed(1) + "'>" + fmt(now * f.hi[last]) + "</text>" +
-        "<text class='ax fl' x='" + (L + pw + 8) + "' y='" + (Y(now * f.lo[last]) + 4).toFixed(1) + "'>" + fmt(now * f.lo[last]) + "</text>";
+      s += "<text class='ax fl' x='" + (L + pw + 8) + "' y='" + (Y(now * f.mid[last]) + 4).toFixed(1) + "'>" + fmt(now * f.mid[last]) + "</text>";
       if (v0.money) {
         var xa = X(end + award), a = award - 1;
-        s += "<line class='aw' x1='" + xa.toFixed(1) + "' x2='" + xa.toFixed(1) + "' y1='" + Y(now * f.hi[a]).toFixed(1) + "' y2='" + Y(now * f.lo[a]).toFixed(1) + "'/>" +
-          "<circle class='awd' cx='" + xa.toFixed(1) + "' cy='" + Y(now * f.mid[a]).toFixed(1) + "' r='5.5'/>";
+        var yt = Math.max(T + 46, Y(now * f.hi2[a]) - 26), far = xa > L + pw - 70;
+        s += "<line class='aw' x1='" + xa.toFixed(1) + "' x2='" + xa.toFixed(1) + "' y1='" + yt.toFixed(1) + "' y2='" + (T + ph) + "'/>" +
+          "<circle class='awd' cx='" + xa.toFixed(1) + "' cy='" + Y(now * f.mid[a]).toFixed(1) + "' r='5.5'/>" +
+          "<text class='ax gate' text-anchor='" + (far ? "end" : "middle") + "' x='" + (far ? xa + 4 : xa).toFixed(1) + "' y='" + (yt - 7).toFixed(1) + "'>Tender closes · " + fmt(now * f.mid[a]) + "</text>";
       }
     }
     s += "<line class='today' x1='" + X(end).toFixed(1) + "' x2='" + X(end).toFixed(1) + "' y1='" + T + "' y2='" + (T + ph) + "'/>";
@@ -188,7 +197,7 @@
     $("#mk-legend").innerHTML = comparing
       ? lines.map(function (l) { return "<button type='button' data-drop='" + l.v.id + "' title='Remove'><i style='background:" + l.color + "'></i>" + esc(l.v.name) + " <em>" + pct(l.pts[l.pts.length - 1][1] / 100 - 1) + "</em> ×</button>"; }).join("") + "<span>Start of the period = 100. Pick up to four from the board below.</span>"
       : cmpOn ? "<span>Pick up to four series from the board below to compare them from the same starting line.</span>"
-      : f ? "<span><i class='lg-l'></i>Actual, to " + mk.label(end) + "</span><span><i class='lg-m'></i>Middle of what happened over the same stretch in the past " + Math.round((v0.lastI - f.from) / 12) + " years</span><span><i class='lg-b'></i>Range that held eight times in ten</span>" : "";
+      : f ? "<span><i class='lg-l'></i>Actual, to " + mk.label(end) + "</span><span><i class='lg-m'></i>Projected path: the middle of what this line did over the same stretch in the past " + Math.round((v0.lastI - f.from) / 12) + " years</span><span><i class='lg-b'></i>Likely range: half of those stretches</span>" : "";
   }
   function point(e) {
     if (!G) return; var box = $("#mk-chart"), r = box.getBoundingClientRect(), px = (e.touches ? e.touches[0].clientX : e.clientX) - r.left;
@@ -205,7 +214,7 @@
       if (!G.comparing && i < G.end) { var c = G.now / G.lines[0].v.f[i] - 1; if (isFinite(c)) rows += "<small>" + pct(c) + " from then to " + mk.label(G.end) + "</small>"; }
     } else if (G.f) {
       var h = i - G.end - 1; dots[0].setAttribute("visibility", "inherit"); dots[0].setAttribute("cx", x); dots[0].setAttribute("cy", G.Y(G.now * G.f.mid[h]));
-      rows = "<div>High path <b>" + val(G.v0, G.now * G.f.hi[h]) + "</b></div><div>Middle <b>" + val(G.v0, G.now * G.f.mid[h]) + "</b></div><div>Low path <b>" + val(G.v0, G.now * G.f.lo[h]) + "</b></div><small>" + (h + 1) + " months ahead. Not a forecast.</small>";
+      rows = "<div>Projected <b>" + val(G.v0, G.now * G.f.mid[h]) + "</b></div><div>Likely " + val(G.v0, G.now * G.f.lo2[h]) + " to " + val(G.v0, G.now * G.f.hi2[h]) + "</div><small>" + (h + 1) + " months ahead. Eight times in ten: " + val(G.v0, G.now * G.f.lo[h]) + " to " + val(G.v0, G.now * G.f.hi[h]) + ".</small>";
     }
     gx.setAttribute("visibility", "visible");
     tip.innerHTML = "<span>" + mk.label(i) + "</span>" + rows; tip.hidden = false;
@@ -213,23 +222,22 @@
   }
   function unpoint() { var gx = $("#mk-x"), tip = $("#mk-tip"); if (gx) gx.setAttribute("visibility", "hidden"); if (tip) tip.hidden = true; }
 
-  /* ---------- appointment month: what the band says for the construction figure ---------- */
+  /* ---------- tender month: the projected construction figure when the tender closes, after approvals are cleared ---------- */
   function awardBox() {
     var box = $("#mk-award"); box.hidden = focus !== "basket" || cmpOn || !fanOn; if (box.hidden) return;
     if (!$("#mk-aw")) box.innerHTML = "<div class='aw-ctl'><label for='mk-aw' id='aw-lab'></label><input type='range' id='mk-aw' min='1' max='" + K.horizon + "' step='1' value='" + award + "'></div><ul class='aw-out' id='aw-out'></ul>";
     awardOut();
   }
   function awardOut() {
-    var v = view("basket"), f = fan(v), a = award - 1, now = v.b.con, lo = now * f.lo[a], mid = now * f.mid[a], hi = now * f.hi[a];
-    $("#aw-lab").innerHTML = "If the builder is appointed in <b>" + mk.label(v.lastI + award) + "</b><span>, " + award + (award === 1 ? " month" : " months") + " after the latest prices</span>";
+    var v = view("basket"), f = fan(v), a = award - 1, now = v.b.con, lo = now * f.lo2[a], mid = now * f.mid[a], hi = now * f.hi2[a], cl = cleared();
+    $("#aw-lab").innerHTML = "Tender closes in <b>" + mk.label(v.lastI + award) + "</b><span>, " + award + (award === 1 ? " month" : " months") + " after the latest prices. Set it to the month the approvals are cleared.</span>";
     $("#aw-out").innerHTML =
-      "<li><em>Low path</em><b>" + A.short(lo) + "</b><span class='" + dir(lo - now) + "'>" + signed(lo - now) + "</span></li>" +
-      "<li class='m'><em>Middle</em><b>" + A.short(mid) + "</b><span class='" + dir(mid - now) + "'>" + signed(mid - now) + "</span></li>" +
-      "<li><em>High path</em><b>" + A.short(hi) + "</b><span class='" + dir(hi - now) + "'>" + signed(hi - now) + "</span></li>" +
-      "<li class='w'><em>Each month of waiting, middle path</em><b>" + signed((mid - now) / award) + "</b><span>against " + A.short(now) + " at today's prices</span></li>";
+      "<li><em>Likely low</em><b>" + A.short(lo) + "</b><span class='" + dir(lo - now) + "'>" + signed(lo - now) + "</span></li>" +
+      "<li class='m'><em>Projected at tender</em><b>" + A.short(mid) + "</b><span class='" + dir(mid - now) + "'>" + signed(mid - now) + "</span></li>" +
+      "<li><em>Likely high</em><b>" + A.short(hi) + "</b><span class='" + dir(hi - now) + "'>" + signed(hi - now) + "</span></li>" +
+      "<li class='w'><em>Closed in the cost range before tender</em><b>" + A.short(cl) + "</b><span>by your decisions and answers, against " + signed(mid - now) + " of projected price movement</span></li>";
   }
 
-  /* ---------- what the construction figure rides on ---------- */
   function side() {
     var b = basket(), rows = [], tot = 0, max = 0;
     Object.keys(b.w).forEach(function (id) {
@@ -285,7 +293,8 @@
     }).join("");
     $("#mk-method").innerHTML = "<summary>How this is worked out, and the sources</summary>" +
       "<p><b>Re-pricing.</b> Each cost package is split into the prices that drive it (list below). For any past month, each share is scaled by that month's official price against the latest one, and the shares are added back up. The result is what today's scope would have cost at that month's prices. It is not a record of what builders tendered.</p>" +
-      "<p><b>The band.</b> Not a forecast. For every number of months ahead, we take every change the same line made over that many months since " + mk.label(f.from) + " (" + f.n + " twelve-month stretches, which overlap). The dashed line is the middle one; the band holds eight in ten of them. If the next three years fall outside what the last " + Math.round((vb.lastI - f.from) / 12) + " held, the band will be wrong.</p>" +
+      "<p><b>The projected path.</b> For every number of months ahead, we take every change the same line made over that many months since " + mk.label(f.from) + " (" + f.n + " twelve-month stretches, which overlap). The projected path is the middle one. The shaded range holds the middle half of them, and the wider figures on the pointer hold eight in ten. It is a projection from past movement, not a guarantee: if the next three years fall outside what the last " + Math.round((vb.lastI - f.from) / 12) + " held, it will be wrong.</p>" +
+      "<p><b>Why the tender month.</b> The projected movement in prices to the tender month is set beside the part of the cost range that the Employer's decisions and answers close before a tender opens (the first two parts of “Why the range is this wide” in the cost estimate). The first is a few per cent a year. The second is the larger figure, and it stays in any price agreed before it is closed.</p>" +
       "<p><b>Labour.</b> The labour line is the official index of labour cost per unit of construction work, published quarterly. We show the average of the last four quarters, because the raw figure jumps every bonus season. It moves with productivity as well as wages.</p>" +
       "<p><b>What each package rides on</b> (our working split):</p><ul class='mlist'>" + mix + "</ul><p><b>Sources</b>, all published by the Singapore Department of Statistics through data.gov.sg:</p><ul class='mlist'>" + src + "</ul>";
   }
@@ -309,7 +318,7 @@
     if (e.target.closest("#mk-all")) { allRows = !allRows; side(); return; }
     if (e.target.closest("#mk-home")) { setFocus("basket"); }
   });
-  root.addEventListener("input", function (e) { if (e.target.id === "mk-aw") { award = +e.target.value; draw(); awardOut(); } });
+  root.addEventListener("input", function (e) { if (e.target.id === "mk-aw") { award = +e.target.value; draw(); awardOut(); orders(); } });
   var chartBox = $("#mk-chart");
   chartBox.addEventListener("mousemove", point); chartBox.addEventListener("touchstart", point, { passive: true }); chartBox.addEventListener("touchmove", point, { passive: true });
   chartBox.addEventListener("mouseleave", unpoint);

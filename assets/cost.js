@@ -217,7 +217,7 @@
   function checks() {
     $("#cp-chk").innerHTML = "<h3>Checked against the market</h3><ul class='chk'>" + C.checks.map(function (c) { return "<li><em>" + esc(c.k) + "</em><b>" + esc(c.v) + "</b><span>" + esc(c.t) + "</span></li>"; }).join("") + "</ul>" +
       "<p class='fine'>Sources: GeBIZ award notices; Rider Levett Bucknall, Singapore construction cost digest, 2026.</p>" +
-      "<button type='button' class='linkbtn' data-go='market'>See how prices are moving, and what waiting costs ›</button>";
+      "<button type='button' class='linkbtn' data-go='market'>See how prices are moving, and the projected path to tender ›</button>";
   }
 
   function render() { var m = A.calc(); summary(m); ctlLabels(); range(m); table(m); switches(m); fees(m); }
