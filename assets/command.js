@@ -292,6 +292,7 @@
     show: function (arg) {
       this.on = true; setTimeout(function () { map.resize(); }, 0);
       if (arg && arg.home) { sel = null; selLimit = null; setLayer("systems"); card(); go("site"); paint(); }
+      if (arg && arg.zone && ZBY[arg.zone] && ready && sel !== arg.zone) select(arg.zone);
       if (arg && arg.layer) { setLayer(arg.layer); if (arg.zones) { /* light up a package's systems */ } }
     }
   };

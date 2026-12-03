@@ -47,3 +47,12 @@ Screen `#delivery`, code in `assets/delivery.js`, content in `data/project.js` u
 Wording rule for the whole page: this is a feasibility-stage order of cost estimate, not a tendered price. It firms up after authority requirements are cleared and the quantity surveyor measures the approved drawings.
 
 The CVC logo is the home button on every screen: it returns to Command at the opening view.
+
+## Live room
+
+Screen `#room`, code in `assets/room.js`, roles and worked examples in `data/project.js` under `room`.
+
+- Anyone on the project posts an update, a question, an attention flag or a stop, tagged to one of the 16 systems.
+- An open attention flag turns every screen amber, and an open stop turns every screen red, with a bar across the top, until the flag is acknowledged and closed. The time to acknowledge is recorded.
+- Preview only: posts are kept in the browser (`localStorage`, key `seletar7cd.room.v1`) and shared between windows of the same browser. Nothing is sent anywhere. To make it shared between people, replace the `store` object at the top of `room.js` with one that reads and writes a shared database; the rest of the screen does not change.
+- Worked examples are marked as examples and never raise the alarm.

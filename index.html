@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#05090a">
 <title>Seletar 7C & 7D: project command</title>
 <link rel="stylesheet" href="assets/vendor/maplibre-gl.css">
-<link rel="stylesheet" href="assets/ui.css?v=7">
+<link rel="stylesheet" href="assets/ui.css?v=8">
 </head>
 <body>
 
@@ -26,8 +26,11 @@
     <button type="button" data-mod="delivery">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-7"/><path d="M12 14c0-4-6-3-6-9"/><path d="M12 14c0-4 6-3 6-9"/><path d="M3.5 7.5L6 5l2.5 2.5M15.5 7.5L18 5l2.5 2.5"/></svg><span>Procurement</span>
     </button>
+    <button type="button" data-mod="room" id="rail-room">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.2"/><path d="M8 8a5.7 5.7 0 000 8M16 8a5.7 5.7 0 010 8M5 5a9.9 9.9 0 000 14M19 5a9.9 9.9 0 010 14"/></svg><i class="rdot clear" id="rail-dot"></i><span>Live room</span>
+    </button>
   </nav>
-  <p class="rail-next">Next in<br>Approvals<br>Programme<br>Stakeholders<br>Live room</p>
+  <p class="rail-next">Next in<br>Approvals<br>Programme<br>Stakeholders</p>
 </aside>
 
 <div class="stage" id="stage">
@@ -43,6 +46,7 @@
     <button type="button" class="chip gold" id="st-open-btn"><em>Open with you</em><b id="st-open"></b></button>
   </header>
   <div class="ticker" aria-hidden="true"><div id="ticker"></div></div>
+  <div class="alarm" id="alarm" role="alert"></div>
 
   <!-- ═════════ COMMAND: one map, from the sky to the machine ═════════ -->
   <section class="mod cm" id="m-command">
@@ -183,15 +187,37 @@
     </div>
   </section>
 
+  <!-- ═════════ LIVE ROOM: everyone posts here, and a flag changes every screen ═════════ -->
+  <section class="mod cp rm" id="m-room" hidden>
+    <div class="cp-scroll">
+      <div class="cp-top">
+        <div class="cp-title">
+          <h2>Live room</h2>
+          <p>Once the project is running, everyone on it posts here: the Employer, the consultants and the contractor. A flag from any of them changes every screen, for everyone, until it is acknowledged and closed.</p>
+        </div>
+        <ul class="mk-orders" id="rm-top" aria-live="polite"></ul>
+      </div>
+      <div class="rm-grid">
+        <div>
+          <section class="panel" id="rm-compose"></section>
+          <section class="panel" id="rm-feed"></section>
+        </div>
+        <section class="panel" id="rm-board"></section>
+      </div>
+      <p class="cp-fine">Preview. Posts are kept in this browser and are not sent anywhere. Prepared by CVC Engineers Pte Ltd.</p>
+    </div>
+  </section>
+
 </div>
 
-<script src="data/project.js?v=7"></script>
+<script src="data/project.js?v=8"></script>
 <script src="data/market.js"></script>
 <script src="assets/vendor/maplibre-gl.js"></script>
-<script src="assets/core.js?v=7"></script>
-<script src="assets/command.js?v=7"></script>
-<script src="assets/cost.js?v=7"></script>
-<script src="assets/market.js?v=7"></script>
-<script src="assets/delivery.js?v=7"></script>
+<script src="assets/core.js?v=8"></script>
+<script src="assets/command.js?v=8"></script>
+<script src="assets/cost.js?v=8"></script>
+<script src="assets/market.js?v=8"></script>
+<script src="assets/delivery.js?v=8"></script>
+<script src="assets/room.js?v=8"></script>
 </body>
 </html>

@@ -467,3 +467,24 @@ window.PROJECT.delivery = {
     "Employer-supplied equipment is ordered in parallel on the Employer's own contracts, once connection data is issued to us."
   ]
 };
+
+/* Live room: who can post, and worked examples shown before the project starts.
+   ago = minutes before now. after = minutes after the post was raised. Examples are illustrations, not a record. */
+window.PROJECT.room = {
+  roles: [
+    { id: "client", n: "Employer" },
+    { id: "cvc", n: "CVC Engineers" },
+    { id: "arch", n: "Architect" },
+    { id: "qs", n: "Quantity surveyor" },
+    { id: "mc", n: "Main contractor" }
+  ],
+  examples: [
+    { ago: 95, role: "mc", kind: "update", zone: "pwr", text: "Cable trays from the switchrooms are installed and ready for inspection before cables are pulled." },
+    { ago: 260, role: "cvc", kind: "question", zone: "furnace", text: "Furnace vendor: please confirm the cooling water flow and return temperature, so the pump set can be sized.",
+      closed: { after: 190, role: "client", note: "Vendor data sheet issued to the team." } },
+    { ago: 1500, role: "client", kind: "attention", zone: "spray", text: "The booth vendor has moved the exhaust outlet. Please check the duct route before fabrication.",
+      ack: { after: 9, role: "cvc" }, closed: { after: 1320, role: "cvc", note: "Duct route revised and the drawing reissued." } },
+    { ago: 4400, role: "client", kind: "stop", zone: "insp", text: "Hold the slab pour at the X-ray room. The shielding requirement is under review with the vendor.",
+      ack: { after: 4, role: "cvc" }, closed: { after: 1500, role: "cvc", note: "Shielding confirmed by the vendor. Pour released." } }
+  ]
+};
