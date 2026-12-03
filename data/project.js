@@ -1,194 +1,147 @@
 /* ==========================================================================
-   SELETAR 7C & 7D: all the content of the dashboard lives in this one file.
-   To update the site: change a value here, save, and upload again.
-   Money is in Singapore dollars. Positions (x, z, w, d, h) are in metres.
+   SELETAR 7C & 7D: all the content of the platform lives in this one file.
+   To update: change a value here, save, and upload again.
+   Money is in Singapore dollars.
+   Positions are in pixels of the client's layout drawing (img/layout-dark.jpg
+   at 1724 x 1559), so every shape sits exactly on what the client drew.
    ========================================================================== */
 window.PROJECT = {
-  meta: {
-    name: "Seletar Aerospace Link 7C & 7D",
-    updated: "3 December 2026",
-    status: "Draft for discussion",
-    stageNow: 0
-  },
+  meta: { name: "Seletar Aerospace Link 7C & 7D", updated: "3 December 2026", status: "Draft for discussion" },
 
-  facts: [
-    { value: "2,911", unit: "m²", label: "floor area across the two units" },
-    { value: "2 × 1,000", unit: "kVA", label: "power already supplied, one feed per unit" },
-    { value: "12", unit: "", label: "work packages under one builder" },
-    { value: "8", unit: "", label: "authorities to clear before TOP" }
-  ],
+  /* ---- how the drawing sits on the earth ----
+     p0 = front-left outside corner of 7D on the drawing, and where that corner is on the map.
+     bearing = compass direction of the drawing's left-to-right axis. mx, my = metres per pixel. */
+  geo: { p0: [308, 97], lng: 103.8613209, lat: 1.4043218, bearing: 33.15, mx: 42 / 1082, my: 46 / 1175, w: 1724, h: 1559,
+         units: { d: [308, 97, 537, 1175], c: [845, 97, 545, 1175] }, height: 11.85 },
 
-  /* ---- the plant. cat: process | inspect | gas | water | power ---- */
   cats: {
-    process: { name: "Production", color: "#0071e3" },
-    inspect: { name: "Inspection", color: "#34c759" },
-    gas:     { name: "Gases",      color: "#ff9f0a" },
-    water:   { name: "Cooling and water", color: "#30b0c7" },
-    power:   { name: "Power and air", color: "#af52de" }
+    process: { name: "Production", color: "#4da3ff" },
+    inspect: { name: "Inspection", color: "#3ddbb0" },
+    gas:     { name: "Gases and chemicals", color: "#ffab1a" },
+    water:   { name: "Cooling and water", color: "#5ad1e6" },
+    power:   { name: "Power and air", color: "#c58bff" }
   },
+
+  /* parts: [x, y, w, h] rectangles, or { c: [x, y], r } for round tanks. h = height in metres.
+     auth = authorities that touch this item. asks = numbers of the open questions (see asks below). */
   zones: [
-    { id: "argon", n: 1, cat: "gas", unit: "7D side yard", name: "Liquid argon tank", shape: "cyl", x: -7.5, z: 9, w: 2.2, d: 2.2, h: 5.5,
-      what: "6,000 litre bulk tank, 12,140 kg when full, on a concrete plinth inside a 2 m fence.",
+    { id: "argon", n: 1, cat: "gas", unit: "7D side yard", name: "Liquid argon tank", h: 5.5,
+      parts: [{ c: [97, 262], r: 25 }], pad: [55, 228, 110, 72],
+      what: "Liquefied argon tank: 6,000 litres, 1.9 m across, 12,140 kg when full, with a vaporiser, on a concrete plinth inside a 2 m fence.",
       needs: ["Concrete plinth designed for the full weight", "Tank registration, normally handled by the gas supplier", "JTC agreement to the position, which is drawn on carpark lots"],
-      lead: "Structural engineer and gas supplier", page: [12.5, 37.5] },
-    { id: "cyl", n: 2, cat: "gas", unit: "7D side yard", name: "Gas cylinder store", shape: "box", x: -7.5, z: 22, w: 3, d: 20, h: 2,
-      what: "Hydrogen, acetylene, oxygen and nitrogen cylinders behind a 2 m high, 2-hour fire wall.",
+      lead: "Structural engineer and gas supplier", auth: ["JTC", "MOM", "SCDF"], asks: [8] },
+    { id: "cyl", n: 2, cat: "gas", unit: "7D side yard", name: "Gas cylinder store", h: 2.2,
+      parts: [[68, 300, 70, 580]],
+      what: "Pallets of hydrogen, acetylene, nitrogen and oxygen cylinders, each with its own change-over panel, in a 26.1 m long store behind a 2 m high, 2-hour fire barrier wall with sliding fence doors.",
       needs: ["Fire wall and cylinder cages", "Gas piping, manifolds and leak detection", "SCDF clearance for flammable gas storage"],
-      lead: "Fire safety engineer and gas supplier", page: [13.5, 51] },
-    { id: "rear", n: 3, cat: "water", unit: "7D rear yard", name: "Cooling tower, pumps and compressors", shape: "plant", x: 7, z: 49, w: 22, d: 3.2, h: 3,
-      what: "Furnace cooling tower, pump set, tanks, a horizontal argon tank for the furnace and two air compressors.",
-      needs: ["Plinths and power to each item", "Cooling tower registration with NEA", "A check against the 5 m setback and the green buffer"],
-      lead: "Mechanical engineer", page: [28, 78.5] },
-    { id: "wjc", n: 4, cat: "water", unit: "7C rear yard", name: "Waterjet containment", shape: "box", x: 27, z: 49, w: 8, d: 3, h: 1.2,
-      what: "Bunded area and pump pit that catches and holds the waterjet's used water.",
+      lead: "Fire safety engineer and gas supplier", auth: ["JTC", "SCDF"], asks: [4, 8] },
+    { id: "rear", n: 3, cat: "water", unit: "7D rear yard", name: "Cooling tower, pumps and compressors", h: 2.6,
+      parts: [[80, 1310, 160, 75], { c: [317, 1343], r: 22 }, { c: [372, 1348], r: 28, h: 3.4 }, [412, 1322, 98, 42], { c: [552, 1345], r: 32 }, [595, 1330, 34, 26], [637, 1330, 34, 26]],
+      what: "The furnace's cooling tower, pump set and argon tank, with two air compressors and an air tank, in a row behind 7D. The 5 m setback line is drawn through this row.",
+      needs: ["Plinths and power to each item", "Cooling tower registration with NEA", "A check against the 5 m setback and the 3 m green buffer, which run through this strip"],
+      lead: "Mechanical engineer", auth: ["JTC", "URA", "NEA", "MOM"], asks: [1, 2] },
+    { id: "wjc", n: 4, cat: "water", unit: "7C rear yard", name: "Waterjet containment", h: 1.2,
+      parts: [[845, 1300, 165, 90]],
+      what: "Bunded containment behind 7C with duty and standby recirculation pumps for the waterjet's water.",
       needs: ["Bund and pump pit", "Trade effluent approval from PUB if it discharges to sewer"],
-      lead: "Structural engineer and effluent specialist", page: [56, 78.5] },
-    { id: "furnace", n: 5, cat: "process", unit: "7D", name: "Vacuum furnace", shape: "box", x: 15.5, z: 40.5, w: 7, d: 8, h: 3.4,
+      lead: "Structural engineer and effluent specialist", auth: ["PUB", "JTC"], asks: [6] },
+    { id: "furnace", n: 5, cat: "process", unit: "7D", name: "Vacuum furnace", h: 3.4,
+      parts: [[650, 1005, 155, 265]],
       what: "Heat treatment furnace. The heaviest electrical and cooling load on the floor.",
       needs: ["Floor slab check for the furnace weight", "Cooling water loop from the rear yard", "A power check: it shares 7D's supply with thermal spray and the chiller"],
-      lead: "Electrical and mechanical engineers", page: [44.5, 70.5] },
-    { id: "spray", n: 6, cat: "process", unit: "7D", name: "Plasma and HVOF spray, with chiller", shape: "box", x: 6.5, z: 40.5, w: 7.5, d: 8, h: 3.6,
+      lead: "Electrical and mechanical engineers", auth: ["EMA", "BCA"], asks: [1, 10] },
+    { id: "spray", n: 6, cat: "process", unit: "7D", name: "Plasma and HVOF spray, with chiller", h: 3.6,
+      parts: [[435, 1050, 170, 215]],
       what: "Thermal spray booth for plasma and HVOF coatings, with its chiller. Makes fine metal dust and a lot of heat.",
       needs: ["Booth exhaust and dust collection", "Make-up air to replace what is exhausted", "Fire dampers where ducts cross fire walls"],
-      lead: "Mechanical engineer and booth vendor", page: [33.5, 70.5] },
-    { id: "blast", n: 7, cat: "process", unit: "7D", name: "Blasting, shot blast and cleaning", shape: "box", x: 7, z: 28, w: 5, d: 11, h: 2.6,
-      what: "Grit blasting, shot blast and parts cleaning in a line down the 7D floor.",
+      lead: "Mechanical engineer and booth vendor", auth: ["SCDF", "NEA"], asks: [1, 2, 9] },
+    { id: "blast", n: 7, cat: "process", unit: "7D", name: "Cleaning, blasting and shot blast", h: 2.6,
+      parts: [[430, 700, 140, 60], [430, 815, 140, 75], [430, 925, 140, 65]],
+      what: "Parts cleaning, two blasting cabinets that prepare parts for plasma spray, and shot blast, each with a dust collector.",
       needs: ["Dust collectors and ducts to outside", "Compressed air ring main", "Power to each cabinet"],
-      lead: "Mechanical engineer", page: [32.5, 58] },
-    { id: "weld", n: 8, cat: "process", unit: "7D", name: "Weld bay and benching room", shape: "box", x: 6.5, z: 14.5, w: 6, d: 5, h: 2.8,
-      what: "Benching room with a weld bay and its own dust collector.",
+      lead: "Mechanical engineer", auth: ["NEA"], asks: [1, 2] },
+    { id: "weld", n: 8, cat: "process", unit: "7C and 7D", name: "Benching rooms and weld bays", h: 2.8,
+      parts: [[420, 380, 145, 140], [1148, 380, 145, 140]],
+      what: "A benching room with a weld bay in each unit. The 7D room has its own dust collector outside the wall.",
       needs: ["Weld fume extraction", "Argon and shielding gas drops from the yard"],
-      lead: "Mechanical engineer", page: [31, 43.5] },
-    { id: "vtl", n: 9, cat: "process", unit: "7C and 7D", name: "Lathes and milling", shape: "box", x: 23, z: 27, w: 13, d: 12, h: 3,
-      what: "Four vertical lathes and two milling machines in the middle of the floor, across both units.",
+      lead: "Mechanical engineer", auth: ["SCDF"], asks: [1] },
+    { id: "vtl", n: 9, cat: "process", unit: "7C and 7D", name: "Lathes and milling", h: 3,
+      parts: [[420, 575, 140, 115], [690, 715, 140, 120], [878, 595, 122, 105], [878, 715, 122, 120], [690, 840, 140, 120], [865, 840, 135, 120]],
+      what: "Four vertical lathes (one marked YV800) and two 4+2 axis milling machines with granite tables, in the middle of the floor across both units.",
       needs: ["Floor slab check under each machine", "New sub-boards and cable runs", "An opening in the wall between the units, if they are to be linked"],
-      lead: "Structural and electrical engineers", page: [50, 59] },
-    { id: "wj", n: 10, cat: "process", unit: "7C", name: "Waterjet", shape: "box", x: 28, z: 41, w: 6.5, d: 7, h: 2.6,
+      lead: "Structural and electrical engineers", auth: ["BCA", "EMA"], asks: [1, 2, 10] },
+    { id: "wj", n: 10, cat: "process", unit: "7C", name: "Waterjet", h: 2.6,
+      parts: [[885, 1065, 140, 195]],
       what: "Waterjet cutting cell with its pump and tanks.",
       needs: ["Water supply and drainage to the containment area", "Power to the pump"],
-      lead: "Mechanical engineer", page: [57.5, 70.5] },
-    { id: "fpi", n: 11, cat: "inspect", unit: "7C", name: "FPI line", shape: "box", x: 26, z: 9.5, w: 9, d: 16, h: 2.4,
-      what: "NDT by fluorescent penetrant inspection: wash tanks, spray booths, oven and dark rooms.",
-      needs: ["Booth exhaust and fume hood", "Process water and treated effluent", "JTC agreement, because the line stands where the lorry park is drawn"],
-      lead: "Architect and mechanical engineer", page: [57, 39] },
-    { id: "cmm", n: 12, cat: "inspect", unit: "7C", name: "CMM room", shape: "box", x: 35.5, z: 5, w: 5, d: 6, h: 3,
-      what: "Measuring room that has to hold a steady temperature and humidity.",
+      lead: "Mechanical engineer", auth: ["PUB"], asks: [1, 6] },
+    { id: "fpi", n: 11, cat: "inspect", unit: "7C", name: "FPI line", h: 2.4,
+      parts: [[1005, 100, 60, 455], [860, 290, 65, 265]],
+      what: "Fluorescent penetrant inspection line: penetrant booth, emulsifier and stop bath tanks, wash booths, hot and cold water tanks, conveyor oven, electrostatic developer spray, a fume hood, and two inspection booths in a dark room.",
+      needs: ["Booth exhaust and fume hood", "Process water and treated effluent", "JTC agreement, because the line stands where the 7C lorry park is drawn"],
+      lead: "Architect and mechanical engineer", auth: ["JTC", "PUB", "NEA", "SCDF"], asks: [5, 6, 8] },
+    { id: "cmm", n: 12, cat: "inspect", unit: "7C", name: "CMM room", h: 3,
+      parts: [[1158, 115, 80, 210]],
+      what: "Measuring room, 4.1 m by 8.7 m on the drawing, that has to hold a steady temperature and humidity.",
       needs: ["Close-control air-conditioning", "A sealed, insulated room"],
-      lead: "Mechanical engineer", page: [68.5, 35] },
-    { id: "pwr", n: 13, cat: "power", unit: "7C and 7D", name: "Switchrooms", shape: "pair", x: 2, z: 43, w: 4, d: 6, h: 3.4,
-      what: "Each unit has its own transformer room and switchroom, with a 1,600 A incomer and spare ways of 200, 200, 400 and 800 A.",
+      lead: "Mechanical engineer", auth: ["SCDF"], asks: [9] },
+    { id: "pwr", n: 13, cat: "power", unit: "7C and 7D", name: "Switchrooms", h: 3.4,
+      parts: [[330, 1050, 88, 222], [82, 1163, 248, 109], [1285, 828, 93, 242], [1380, 828, 107, 242]],
+      what: "Each unit has its own transformer room, cable room and switchroom, with a 1,600 A incomer and spare ways of 200, 200, 400 and 800 A.",
       needs: ["Machine loads from you, to confirm the existing supply is enough", "New distribution from the spare ways to each machine"],
-      lead: "Electrical engineer", page: [26, 70] }
+      lead: "Electrical engineer", auth: ["EMA"], asks: [1] },
+    { id: "vlm", n: 14, cat: "process", unit: "7C", name: "Vertical lift store", h: 6,
+      parts: [[1105, 1148, 88, 110]],
+      what: "A Modula vertical lift module, model MX50DD, drawn in the 7C internal loading bay. Its height on this picture is our assumption.",
+      needs: ["Floor slab check: a tall store puts its whole weight on a small area", "Headroom and sprinkler coverage above it"],
+      lead: "Structural engineer", auth: ["BCA", "SCDF"], asks: [10] },
+    { id: "insp", n: 15, cat: "inspect", unit: "7D", name: "Inspection areas", h: 3,
+      parts: [[437, 100, 111, 230]],
+      what: "Inspection space at the front of 7D. The X-ray room and the overhead crane are not on the drawing yet.",
+      needs: ["Position of the X-ray room, which needs shielding and an NEA licence", "Position and capacity of the overhead crane"],
+      lead: "Architect and structural engineer", auth: ["NEA", "MOM"], asks: [3] },
+    { id: "chem", n: 16, cat: "gas", unit: "7C and yard", name: "Chemical stores", h: 2.4,
+      parts: [[75, 955, 50, 95], [856, 190, 16, 62]],
+      what: "One chemical store in the side yard and chemical storage beside the FPI line.",
+      needs: ["Quantities of each chemical, to check against fire and pollution limits", "Bunding, ventilation and spill control"],
+      lead: "Fire safety engineer", auth: ["SCDF", "NEA"], asks: [5] }
   ],
 
-  /* ---- cost ---- */
-  cost: {
-    constructionLow: 1370000, constructionHigh: 2950000, constructionDefault: 2000000,
-    pmRates: [3, 4, 5], pmDefault: 4,
-    fees: [
-      { name: "M&E design and PE endorsement", amount: 28000 },
-      { name: "Architectural submissions to JTC and SCDF", amount: 6000 },
-      { name: "Structural design", amount: null, note: "to be confirmed" }
-    ],
-    packages: [
-      { name: "Electrical distribution and lighting", low: 280000, high: 480000 },
-      { name: "Air-conditioning and make-up air", low: 250000, high: 500000 },
-      { name: "Builder's works: plinths, foundations, fire wall", low: 150000, high: 350000 },
-      { name: "X-ray room", low: 100000, high: 300000 },
-      { name: "Process exhaust, scrubber and fume extraction", low: 120000, high: 280000 },
-      { name: "Compressed air plant and ring main", low: 130000, high: 230000 },
-      { name: "Site set-up, testing and authority fees", low: 100000, high: 220000 },
-      { name: "Cooling water and process water", low: 60000, high: 150000 },
-      { name: "Gas store, piping and detection", low: 60000, high: 140000 },
-      { name: "Plumbing and effluent", low: 50000, high: 120000 },
-      { name: "Fire protection changes", low: 30000, high: 90000 },
-      { name: "Overhead crane and supports", low: 40000, high: 90000 }
-    ],
-    checks: [
-      { title: "Awarded government jobs", text: "Fit-out of three factory units: S$2.6M. Single workshops: S$0.2M to S$1.7M." },
-      { title: "Published building rates", text: "Complete new services for a building this size: S$1.15M to S$2.2M, before process systems." },
-      { title: "Cost per m²", text: "Our range is S$470 to S$1,010 per m². A new light industrial building costs S$1,715 to S$2,455." }
-    ]
-  },
-
-  /* ---- delivery ---- */
-  models: {
-    traditional: {
-      name: "Traditional", verdict: "Our recommendation",
-      line: "We design it. Builders compete for it. We check what gets built.",
-      rows: [
-        ["Price", "good", "Every builder prices the same drawings, so offers compare like for like."],
-        ["Checking", "good", "Your engineer works for you and inspects the builder."],
-        ["Design control", "good", "You can still change the layout before tender without a claim."],
-        ["Speed", "fair", "Design finishes before the tender, so the start is slower."],
-        ["Contracts", "fair", "Two: one with us, one with the builder."]
-      ]
-    },
-    db: {
-      name: "Design and Build", verdict: "The alternative",
-      line: "One contractor designs and builds for one price.",
-      rows: [
-        ["Price", "fair", "Each builder prices its own design, so offers are hard to compare."],
-        ["Checking", "poor", "The designers work for the builder. Nobody independent checks it."],
-        ["Design control", "fair", "Changes after award cost more."],
-        ["Speed", "good", "Design and construction overlap."],
-        ["Contracts", "good", "One contract for everything."]
-      ]
-    },
-    note: "A study of 212 building projects found the two routes within 0.3% of each other on cost. Design and Build was faster to construct."
-  },
-
-  /* ---- approvals ---- */
-  authorities: [
-    { code: "JTC", name: "Landlord", items: ["Consent for the fit-out works", "Positions of yard equipment and the FPI line"], lead: "Architect" },
-    { code: "SCDF", name: "Fire safety", items: ["Fire safety plans and certificate", "Storage of hydrogen and acetylene"], lead: "Architect and M&E engineer" },
-    { code: "BCA", name: "Building control", items: ["Structural plans, if the plinths, X-ray room or crane need them", "TOP and CSC"], lead: "Structural engineer" },
-    { code: "URA", name: "Planning", items: ["Yard structures inside the setback, if needed"], lead: "Architect" },
-    { code: "NEA", name: "Environment", items: ["X-ray licence", "Scrubber emissions", "Cooling tower registration"], lead: "Specialists, coordinated by us" },
-    { code: "PUB", name: "Water", items: ["Trade effluent discharge"], lead: "Effluent specialist" },
-    { code: "MOM", name: "Workplace safety", items: ["Crane, air receiver and argon tank registration"], lead: "Equipment suppliers" },
-    { code: "EMA", name: "Electricity", items: ["Electrical installation licence", "Supply check with SP Group"], lead: "Licensed electrical worker" }
+  /* ---- what has to connect: indicative routes in drawing pixels ---- */
+  routes: [
+    { id: "argon", name: "Argon", color: "#ffab1a", lines: [[[122, 262], [250, 262], [250, 505], [440, 505]], [[250, 505], [250, 1025], [520, 1025], [520, 1050]], [[317, 1321], [317, 1288], [725, 1288], [725, 1270]]] },
+    { id: "cool", name: "Cooling water", color: "#5ad1e6", lines: [[[372, 1320], [372, 1294], [690, 1294], [690, 1270]], [[412, 1340], [392, 1294], [560, 1294], [560, 1265]]] },
+    { id: "air", name: "Compressed air", color: "#c58bff", lines: [[[633, 1330], [633, 1010], [590, 1010], [590, 560], [1110, 560], [1110, 1010], [633, 1010]]] },
+    { id: "power", name: "Power", color: "#ff6b6b", lines: [[[374, 1050], [374, 1022], [650, 1022]], [[374, 1022], [600, 1022], [600, 640], [560, 640]], [[600, 780], [690, 780]], [[1285, 950], [1140, 950], [1140, 1160], [1025, 1160]], [[1140, 950], [1140, 780], [1000, 780]]] },
+    { id: "water", name: "Used water", color: "#3ddbb0", lines: [[[955, 1260], [955, 1300]], [[925, 555], [940, 555], [940, 1000], [1060, 1000], [1060, 1290], [1010, 1310]]] }
   ],
 
-  /* ---- how we work, in the client's own three words ---- */
-  ways: [
-    { word: "Velocity", line: "One team from first drawing to TOP.",
-      points: ["Engineers, architect and quantity surveyor in one practice, so nothing waits between firms", "Specialist systems priced while the design is still moving", "Every authority step tracked on this page, with a named lead"] },
-    { word: "Integrity", line: "Every number shows where it came from.",
-      points: ["Budget tested against awarded jobs and published rates before you see it", "Open tender: every builder prices the same drawings", "A Professional Engineer signs what is built, and works for you, not the builder"] },
-    { word: "Teamwork", line: "Your process engineers and ours, on one layout.",
-      points: ["Machine vendors keep the systems they know best", "We carry the interfaces: power, ducts, water, structure, fire", "Feedback on this page goes straight to the project lead"] }
+  /* ---- limits already drawn on the plan ---- */
+  limits: [
+    { id: "lots-l", name: "Carpark lots, 7D side", kind: "lots", box: [40, 95, 100, 800], flag: "The argon tank and the cylinder store are drawn on these carpark lots. JTC has to agree before anything is designed here." },
+    { id: "lots-r", name: "Carpark lots 01 to 04", kind: "lots", box: [1590, 70, 58, 548] },
+    { id: "fire", name: "Fire engine accessway", kind: "fire", box: [1490, 60, 92, 770], note: "Your layout keeps this clear. No plant, store or parked equipment can stand here during the works either." },
+    { id: "lorry-d", name: "7D lorry park", kind: "lorry", box: [613, 100, 227, 460] },
+    { id: "lorry-c", name: "7C lorry park", kind: "lorry", box: [850, 100, 225, 460], flag: "The FPI line stands in this lorry park (159 m², rated 15 kN/m²). JTC has to accept the loss of the loading space." },
+    { id: "rear", name: "Rear strip: 5 m setback and 3 m green buffer", kind: "setback", box: [40, 1290, 1000, 130], flag: "The cooling tower, tanks, compressors and waterjet containment sit in this strip. It is the first thing to clear with JTC and URA." }
   ],
-  /* stage lengths in weeks, used by the timeline */
-  stageWeeks: [3, 14, 6, 22, 5],
-  /* where feedback is sent. Leave blank to offer copy only. whatsapp: digits with country code, e.g. "6591234567" */
-  contact: { whatsapp: "", email: "" },
+  boundary: [[20, 1502], [985, 1443], [985, 1400], [1405, 1400], [1700, 1105], [1700, 20]],
 
-  /* ---- map. lat, lng. 'home' is the project site ---- */
+  /* ---- places to fly to ---- */
   places: [
-    { id: "home", name: "7C & 7D", note: "The project: two units side by side", lat: 1.40436, lng: 103.86161, zoom: 19 },
-    { id: "n7", name: "Your plant at No. 7", note: "7 Seletar Aerospace Link, your existing repair facility", lat: 1.404438, lng: 103.860686, zoom: 18 },
-    { id: "airport", name: "Seletar Airport", note: "Runway and aerospace park", lat: 1.41695, lng: 103.86765, zoom: 15 },
-    { id: "loyang", name: "Your Loyang plant", note: "21 Loyang Lane", lat: 1.37223, lng: 103.96921, zoom: 16 }
+    { id: "home", name: "7C & 7D", note: "The project", lat: 1.40436, lng: 103.86161 },
+    { id: "n7", name: "Your plant at No. 7", note: "95 m away, your existing repair facility", lat: 1.404438, lng: 103.860686 },
+    { id: "airport", name: "Seletar Airport", note: "Runway and aerospace park", lat: 1.41695, lng: 103.86765 },
+    { id: "loyang", name: "Your Loyang plant", note: "21 Loyang Lane", lat: 1.37223, lng: 103.96921 }
   ],
+  n7: [[103.8604221, 1.4044654], [103.8608158, 1.4042075], [103.8609499, 1.4044106], [103.8605559, 1.4046696], [103.8604221, 1.4044654]],
 
-  savings: [
-    { title: "Open tender on one set of drawings", text: "About 95% of the budget is the builder's price. Competition works on the biggest part." },
-    { title: "Keep what your machine vendors already supply", text: "Dust collectors, chillers and furnace cooling sets often come with the machine. No need to buy them twice." },
-    { title: "Rent the argon tank from the gas supplier", text: "Suppliers normally own and install the bulk tank. You build only the plinth and fence." },
-    { title: "Stay inside the power you already have", text: "Each unit has 1,000 kVA. Spreading heavy machines across both may avoid a supply upgrade." },
-    { title: "Let specialists design their own systems", text: "The dust extraction, gas and crane firms carry their own design inside the builder's contract." },
-    { title: "Fix the price early", text: "Tender prices are forecast to rise 3% to 5% in 2026. A year's delay on S$2.0M is S$60,000 to S$100,000." }
-  ],
+  authorities: {
+    JTC: "Landlord", SCDF: "Fire safety", BCA: "Building control", URA: "Planning",
+    NEA: "Environment", PUB: "Water", MOM: "Workplace safety", EMA: "Electricity"
+  },
 
-  stages: [
-    { name: "Feasibility and budget", text: "Load check on both units, approvals map and a budget built from specialist prices." },
-    { name: "Design and submissions", text: "M&E, structural and architectural design on a frozen layout, submitted for approval." },
-    { name: "Open tender", text: "Our quantity surveyor tenders the works. You sign the builder we recommend." },
-    { name: "Construction", text: "One builder, twelve packages. We coordinate and inspect." },
-    { name: "Testing, TOP and CSC", text: "Systems tested, inspections passed, plant handed over." }
-  ],
-
+  /* ---- open questions with the client. Numbered from 1. ---- */
   asks: [
     "Data sheet for each machine: power, cooling water, exhaust air, compressed air, weight",
     "Which machines are new, which are moving in, and what each vendor supplies with it",
@@ -201,5 +154,176 @@ window.PROJECT = {
     "Air-conditioning, fire protection and plumbing as-built drawings",
     "Structural as-built drawings: slab loads and what the roof can carry",
     "What your 2024 Seletar expansion fit-out cost, as a benchmark"
-  ]
+  ],
+
+  /* ======================================================================
+     COST PLAN. Pre-tender estimate, built up the way a quantity surveyor
+     sets one out. Every line: [ref, description, quantity, unit, low, high, kind, options]
+     kind: D = quantity read off a drawing, R = rate checked against a published source,
+           A = allowance until information arrives, C = conditional (only if needed).
+     options: { ask: [question numbers that firm it up], note: "basis", sw: "switch id" }
+     ====================================================================== */
+  cost: {
+    area: 2911, landAt: 40,          /* landAt: where in each range the working figure sits, % */
+    pmRates: [3, 4, 5], pmDefault: 4, gst: 9,
+    fees: [
+      { name: "M&E design and Professional Engineer endorsement", amount: 28000 },
+      { name: "Architectural submissions to JTC and SCDF", amount: 6000 },
+      { name: "Structural design", amount: null, note: "being quoted" }
+    ],
+    sections: [
+      { ref: "A", name: "Electrical distribution and lighting", zones: ["pwr", "furnace", "spray", "vtl", "wj", "blast", "fpi"],
+        bench: "Published rate for all-new electrical services in a light industrial building: S$160 to S$270 per m². Ours is lower because the supply, switchrooms and lighting are already there.",
+        ctl: ["Collect every machine's load, then balance the two 1,000 kVA supplies before design", "One schedule of boards and cables for every builder to price", "Check cable sizes and routes as installed, before they are covered"],
+        lines: [
+          ["A1", "Sub-main cables from the spare ways (200, 200, 400 and 800 A) to machine boards", 2, "units", 100000, 140000, "D", { ask: [1], note: "Spare ways read off the JTC single line diagrams. Cable sizes follow the machine loads." }],
+          ["A2", "Machine distribution boards and isolators", 18, "points", 60000, 100000, "D", { ask: [1, 2], note: "18 machine positions counted on the layout." }],
+          ["A3", "Cable trays, trunking and final connections", 2911, "m²", 75000, 95000, "R", { note: "Spread over the floor area." }],
+          ["A4", "Lighting and small power in the new rooms", 1, "sum", 30000, 50000, "A", { note: "CMM room, benching rooms, FPI dark rooms." }],
+          ["A5", "Earthing, testing, licensed electrical worker's endorsement and turn-on", 1, "sum", 15000, 25000, "R", {}],
+          ["A6", "Supply upgrade or load transfer, if a unit needs more than 1,000 kVA", 1, "sum", 0, 70000, "C", { ask: [1], sw: "power", note: "Only if the machine loads exceed what each unit already has." }]
+        ] },
+      { ref: "B", name: "Air-conditioning and make-up air", zones: ["cmm", "spray", "fpi", "weld", "insp"],
+        bench: "Published rate for all-new air-conditioning and ventilation: S$100 to S$200 per m². Ours covers new rooms and replacement air only.",
+        ctl: ["Size make-up air from the booth vendors' exhaust figures, not from rules of thumb", "Name the CMM room's temperature and humidity limits in the tender", "Witness air balancing and the CMM room's 24-hour stability test"],
+        lines: [
+          ["B1", "Close-control air-conditioning to the CMM room", 36, "m²", 45000, 80000, "D", { ask: [1], note: "Room measured at 4.125 m by 8.688 m on the layout." }],
+          ["B2", "Air-conditioning to benching rooms, inspection areas and FPI rooms", 1, "sum", 70000, 130000, "A", { ask: [9] }],
+          ["B3", "Make-up air units and ducts, to replace what the booths exhaust", 1, "sum", 80000, 160000, "A", { ask: [1], note: "The widest line in the estimate. It depends on each booth's exhaust volume." }],
+          ["B4", "Changes to existing ventilation, ducts and controls", 2911, "m²", 40000, 70000, "R", { ask: [9] }],
+          ["B5", "Testing, balancing and commissioning", 1, "sum", 15000, 25000, "R", {}],
+          ["B6", "Spray booth chiller bought under the building contract", 1, "sum", 0, 35000, "C", { ask: [2], sw: "vendor", note: "Nil if the chiller comes with the booth." }]
+        ] },
+      { ref: "C", name: "Builder's works: plinths, foundations, fire wall", zones: ["argon", "cyl", "rear", "wjc", "furnace", "vtl", "vlm"],
+        bench: "Slab ratings printed on the layout: 15 kN/m² in the lorry parks, 7.5 in the switchrooms, 5.0 in the ancillary offices.",
+        ctl: ["Check each machine's weight against the slab rating before fixing its position", "Measured quantities for concrete, steel and wall area in the tender", "Inspect reinforcement before each pour"],
+        lines: [
+          ["C1", "Argon tank plinth for 12,140 kg, with 2 m fence", 1, "nr", 18000, 35000, "D", { ask: [8], note: "Tank weight is printed on the layout." }],
+          ["C2", "Fire wall to the cylinder store, 2-hour rated, 2 m high", 52, "m²", 20000, 40000, "D", { ask: [4], note: "26.1 m long on the layout, by 2 m high." }],
+          ["C3", "Plinths for the rear yard plant", 6, "nr", 24000, 48000, "D", { ask: [1], note: "Cooling tower, pump set, two tanks, two compressors." }],
+          ["C4", "Waterjet containment bund and pump pit", 1, "nr", 15000, 35000, "D", { ask: [6] }],
+          ["C5", "Machine foundations and slab strengthening, where a machine is heavier than the slab rating", 1, "sum", 30000, 90000, "A", { ask: [1, 10], note: "Unknown until machine weights and structural as-builts arrive." }],
+          ["C6", "Partitions, doors and ceilings to the new rooms", 1, "sum", 35000, 70000, "A", {}],
+          ["C7", "Trenches, openings, fire stopping and making good", 1, "sum", 8000, 17000, "R", {}],
+          ["C8", "Opening in the wall between the units, with steel frame and fire shutter", 1, "nr", 0, 15000, "C", { ask: [8], sw: "link", note: "Only if the two units are linked." }]
+        ] },
+      { ref: "D", name: "X-ray room", zones: ["insp"],
+        bench: "Not on the layout yet. The position decides whether it can be a factory-made shielded room or has to be cast in concrete.",
+        ctl: ["Fix the position and the X-ray tube's energy before design", "Ask the X-ray vendor to price the shielding with the machine", "Independent radiation survey before the licence application"],
+        lines: [
+          ["D1", "Shielded enclosure and door, factory-made, lead lined", 1, "nr", 70000, 120000, "A", { ask: [3] }],
+          ["D2", "Interlocks, warning lights, radiation survey and licence papers", 1, "sum", 15000, 25000, "R", {}],
+          ["D3", "Power, lighting and ventilation to the room", 1, "sum", 15000, 25000, "A", {}],
+          ["D4", "Extra for a cast concrete room with its own foundation", 1, "sum", 0, 130000, "C", { ask: [3, 10], sw: "xray", note: "Nil if the vendor's shielded room is accepted." }]
+        ] },
+      { ref: "E", name: "Process exhaust, scrubber and fume extraction", zones: ["spray", "blast", "weld", "fpi"],
+        bench: "Awarded public jobs for scrubber and exhaust systems: S$655,000 and S$1,998,000 for whole laboratories. Ours is ducting and connection only.",
+        ctl: ["One exhaust schedule: every booth, its volume and where it discharges", "Duct routes drawn, so builders price the same lengths", "Smoke test and emission test before handover"],
+        lines: [
+          ["E1", "Exhaust ducts from the spray booth, blast cabinets and weld bays", 1, "sum", 55000, 95000, "A", { ask: [1] }],
+          ["E2", "FPI line exhaust and fume hood ducts", 1, "sum", 25000, 45000, "A", { ask: [5] }],
+          ["E3", "Fire dampers, supports, wall and roof openings", 1, "sum", 20000, 35000, "R", { ask: [10] }],
+          ["E4", "Discharge stack, test points and commissioning", 1, "sum", 20000, 30000, "R", {}],
+          ["E5", "Dust collectors or scrubber bought under the building contract", 1, "sum", 0, 75000, "C", { ask: [2], sw: "vendor", note: "Nil if they come with the machines." }]
+        ] },
+      { ref: "F", name: "Compressed air plant and ring main", zones: ["rear", "blast", "vtl", "spray"],
+        bench: "Awarded public job for a compressed air system at a polytechnic: S$846,000 for a campus. Ours is two compressors and one ring.",
+        ctl: ["Add up air demand from the data sheets before sizing the compressors", "Ring length and pipe size stated in the tender", "Pressure test witnessed; receivers registered before use"],
+        lines: [
+          ["F1", "Ring main around both units, with drops to each machine", 180, "m", 45000, 75000, "D", { note: "Length taken around the production floor on the layout." }],
+          ["F2", "Two compressors, dryer, receivers and filters, supplied and installed", 2, "sets", 65000, 120000, "A", { ask: [1, 2], sw: "move", note: "Drops to installation only if you relocate compressors you already own." }],
+          ["F3", "Power, controls and condensate drains", 1, "sum", 15000, 25000, "R", {}],
+          ["F4", "Pressure test and registration of the air receivers", 1, "sum", 5000, 10000, "R", {}]
+        ] },
+      { ref: "G", name: "Site set-up, testing and authority fees", zones: [],
+        bench: "The builder's own running costs for about 22 weeks on site. Usually 7% to 10% of the work it manages.",
+        ctl: ["Agree working hours and access with JTC and your operations before tender", "Preliminaries priced as a schedule, not one lump", "Pay against progress, checked on site each month"],
+        lines: [
+          ["G1", "Site management, supervision and safety", 22, "weeks", 55000, 110000, "R", { ask: [7] }],
+          ["G2", "Insurances, bond and permits", 1, "sum", 15000, 35000, "R", {}],
+          ["G3", "Protection, access equipment and cleaning", 1, "sum", 15000, 35000, "R", {}],
+          ["G4", "Testing, as-built drawings and manuals", 1, "sum", 10000, 25000, "R", {}],
+          ["G5", "Authority and utility fees paid through the builder", 1, "sum", 5000, 15000, "A", {}]
+        ] },
+      { ref: "H", name: "Cooling water and process water", zones: ["rear", "furnace", "spray", "wj", "fpi"],
+        bench: "The furnace vendor normally specifies the cooling set. The cost here is installing and connecting it.",
+        ctl: ["Take flow, temperature and water quality from the furnace vendor", "Pipe routes and lengths drawn", "Flush, pressure test and treat the loop before the furnace is connected"],
+        lines: [
+          ["H1", "Install and connect cooling tower, pump set and tanks", 1, "set", 20000, 40000, "D", { ask: [2] }],
+          ["H2", "Cooling water pipes from the rear yard to the furnace and chiller", 25, "m", 15000, 30000, "D", { ask: [1] }],
+          ["H3", "Process water to the waterjet, FPI line and cleaning", 1, "sum", 15000, 30000, "A", { ask: [1] }],
+          ["H4", "Water treatment, controls and insulation", 1, "sum", 10000, 20000, "R", {}],
+          ["H5", "Cooling tower and pumps bought under the building contract", 1, "sum", 0, 30000, "C", { ask: [2], sw: "vendor", note: "Nil if they come with the furnace." }]
+        ] },
+      { ref: "I", name: "Gas store, piping and detection", zones: ["argon", "cyl", "weld", "spray", "furnace"],
+        bench: "The bulk argon tank itself is left out: gas suppliers normally own and install it under the supply contract.",
+        ctl: ["Fix the cylinder count: it sets the fire wall, the cages and the SCDF route", "Gas supplier's scope written into the tender so nothing is priced twice", "Leak test and detector calibration witnessed"],
+        lines: [
+          ["I1", "Cylinder pallets, cages and change-over panels for hydrogen, acetylene, nitrogen and oxygen", 4, "gases", 20000, 40000, "D", { ask: [4], note: "Four gases, each with a change-over panel, are drawn in the store." }],
+          ["I2", "Gas pipes from the yard to the weld bays, spray booth and furnace", 1, "sum", 25000, 45000, "D", {}],
+          ["I3", "Gas leak detection, alarms and shut-off valves", 1, "sum", 15000, 30000, "R", {}],
+          ["I4", "Larger store and wider detection, if the cylinder count is high", 1, "sum", 0, 25000, "C", { ask: [4], sw: "gas", note: "Nil if the store stays small." }]
+        ] },
+      { ref: "J", name: "Plumbing and effluent", zones: ["wjc", "wj", "fpi"],
+        bench: "Published rate for all-new plumbing: S$50 to S$90 per m². Ours covers process drains and the effluent point only.",
+        ctl: ["List the chemicals and volumes: they decide whether treatment is needed", "Sampling point and limits stated in the tender", "First discharge sampled and recorded"],
+        lines: [
+          ["J1", "Drainage from the waterjet to the containment and pump pit", 1, "sum", 12000, 25000, "D", { ask: [6] }],
+          ["J2", "FPI rinse water collection and pipes", 1, "sum", 13000, 25000, "A", { ask: [5, 6] }],
+          ["J3", "Changes to water supply and sanitary pipes", 1, "sum", 10000, 20000, "R", { ask: [9] }],
+          ["J4", "Sampling point, meter and trade effluent papers", 1, "sum", 15000, 20000, "R", {}],
+          ["J5", "Effluent treatment plant, if the discharge is over the sewer limits", 1, "sum", 0, 30000, "C", { ask: [5, 6], sw: "effluent", note: "Nil if used water is recycled or taken away by a licensed collector. Recirculation pumps are already drawn at the waterjet containment." }]
+        ] },
+      { ref: "K", name: "Fire protection changes", zones: ["cyl", "chem", "spray", "cmm", "vlm"],
+        bench: "Published rate for all-new fire protection: S$35 to S$85 per m². Ours moves and adds to what is installed.",
+        ctl: ["Lay the new rooms out around the existing sprinkler grid where possible", "Sprinkler heads counted on a drawing", "Attend the SCDF inspection with test records ready"],
+        lines: [
+          ["K1", "Sprinkler heads moved or added for the new rooms and booths", 1, "sum", 15000, 35000, "A", { ask: [9] }],
+          ["K2", "Fire alarm devices, extinguishers and signs", 1, "sum", 8000, 15000, "R", {}],
+          ["K3", "Fire stopping and attendance at the SCDF inspection", 1, "sum", 7000, 15000, "R", {}],
+          ["K4", "Extra protection to the gas and chemical stores, if SCDF asks for it", 1, "sum", 0, 25000, "C", { ask: [4, 5], sw: "gas" }]
+        ] },
+      { ref: "L", name: "Overhead crane and supports", zones: ["insp"],
+        bench: "Not on the layout yet. Capacity and span decide the price.",
+        ctl: ["Fix capacity, span and position", "Check what the roof and columns can carry before choosing the crane type", "Load test by an Authorised Examiner before first use"],
+        lines: [
+          ["L1", "Crane, hoist and runway beams", 1, "nr", 25000, 55000, "A", { ask: [3] }],
+          ["L2", "Support steel, fixings and Professional Engineer's design", 1, "sum", 10000, 25000, "A", { ask: [3, 10] }],
+          ["L3", "Load test and registration", 1, "sum", 5000, 10000, "R", {}]
+        ] }
+    ],
+
+    /* decisions that switch conditional lines off (or change a line) */
+    switches: [
+      { id: "vendor", name: "Machine vendors supply their own dust collectors, chiller and cooling set", who: "You and your vendors", when: "Before design starts",
+        trade: "Each vendor's warranty and maintenance terms then apply to that equipment." },
+      { id: "power", name: "Machine loads stay inside the 1,000 kVA each unit already has", who: "Our electrical engineer, from your data sheets", when: "Feasibility stage",
+        trade: "Heavy machines may need to be split between the two units." },
+      { id: "xray", name: "X-ray room is the vendor's factory-made shielded room", who: "You and the X-ray vendor", when: "Before design starts",
+        trade: "Room size is limited to what the vendor makes." },
+      { id: "move", name: "Compressors are relocated from a plant you already run", who: "You", when: "Before tender", to: [25000, 40000],
+        trade: "Older machines, and a shutdown at the plant they leave." },
+      { id: "effluent", name: "Used water is recycled or collected, with no discharge to sewer", who: "You and the effluent specialist", when: "Design stage",
+        trade: "A collection contract or a recycling unit replaces the treatment plant." },
+      { id: "gas", name: "Cylinder store stays small enough for standard protection", who: "You", when: "Before design starts",
+        trade: "More frequent cylinder deliveries." },
+      { id: "link", name: "The two units stay separate, with no opening in the shared wall", who: "You and JTC", when: "Before design starts",
+        trade: "Parts move between units through the roller shutters." }
+    ],
+
+    /* outside checks on the whole figure */
+    checks: [
+      { k: "Awarded public jobs", v: "S$2.57M", t: "Fit-out of three factory units for a research agency. Single workshops ran from S$0.5M to S$1.7M." },
+      { k: "Published building rates", v: "S$395 to S$755 per m²", t: "All services for a new light industrial building, 2026. Ours sits inside it because the base building is already serviced." },
+      { k: "Whole new building", v: "S$1,715 to S$2,455 per m²", t: "What it costs to build a light industrial building from the ground. A fit-out should be well under half." }
+    ],
+
+    /* published evidence on paying for design and control. Each one is worded as far as its source goes, no further. */
+    evidence: [
+      { n: "31", u: "projects", t: "As the design fee fell, cost growth from the estimate rose. The authors' advice: treat the design fee as an investment in budget control.", s: "Gransberg, Lopez del Puerto and Humphrey, Journal of Construction Engineering and Management, 2007. US road projects, a small sample." },
+      { n: "70–90", u: "% on quality", t: "How Singapore's own public sector picks consultants: quality carries 70% to 90% of the score, fee 10% to 30%.", s: "Building and Construction Authority, Quality Fee Method." },
+      { n: "6–25", u: "% saved", t: "Average cost saving reported for projects that were properly defined before design, for planning that cost 1.5% to 5% of the project.", s: "Gibson and West, US Department of Energy project management workshop, 2018. A summary of industry research, not a single study." },
+      { n: "4", u: "% saved", t: "Saving from structured value reviews on US$33.8 billion of projects in one year. The reviews cost US$16.4 million.", s: "US Federal Highway Administration, value engineering summary, 2022. Large road projects, not fit-outs." }
+    ]
+  }
 };

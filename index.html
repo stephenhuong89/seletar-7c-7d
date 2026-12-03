@@ -4,184 +4,127 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>Seletar 7C & 7D: project dashboard</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="assets/vendor/leaflet.css">
-<link rel="stylesheet" href="assets/app.css">
+<meta name="theme-color" content="#05090a">
+<title>Seletar 7C & 7D: project command</title>
+<link rel="stylesheet" href="assets/vendor/maplibre-gl.css">
+<link rel="stylesheet" href="assets/ui.css">
 </head>
 <body>
 
-<header class="nav" id="nav">
-  <div class="nav-in">
-    <a class="brand" href="#top"><img src="img/logo.png" alt="CVC Engineers" width="28" height="28"><span>Seletar 7C & 7D</span></a>
-    <nav aria-label="Sections">
-      <a href="#plant">Plant</a><a href="#site">Map</a><a href="#cost">Cost</a><a href="#prices">Prices</a><a href="#delivery">Delivery</a>
-      <a href="#approvals">Approvals</a><a href="#timeline">Timeline</a><a href="#asks">Your list</a>
-    </nav>
-    <span class="live" id="live"><i></i><span id="live-text"></span></span>
-  </div>
-</header>
+<aside class="rail" aria-label="Modules">
+  <a class="rail-brand" href="#command" title="CVC Engineers"><img src="img/logo.png" alt="CVC Engineers" width="36" height="36"></a>
+  <nav id="rail-nav">
+    <button type="button" data-mod="command" aria-current="page">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3z"/><path d="M9 4v13M15 7v13"/></svg><span>Command</span>
+    </button>
+    <button type="button" data-mod="cost">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Cost plan</span>
+    </button>
+  </nav>
+  <p class="rail-next">Next in<br>Market<br>Delivery<br>Approvals<br>Programme<br>Stakeholders<br>Live room</p>
+</aside>
 
-<div class="ticker" id="ticker" aria-label="Material prices, latest month"><div class="tk-run" id="tk-run"></div></div>
+<div class="stage" id="stage">
 
-<main id="top">
+  <header class="status" id="status">
+    <span class="livedot"><i></i>LIVE</span>
+    <span class="hide-s">Singapore <b id="sgt">--:--:--</b></span>
+    <span class="hide-s">Prices checked <b id="chk">--:--</b></span>
+    <span class="hide-s">Next check in <b id="nxt">--:--</b></span>
+    <span class="status-gap"></span>
+    <button type="button" class="chip" data-go="cost"><em>All in</em><b id="st-total"></b></button>
+    <button type="button" class="chip gold" id="st-open-btn"><em>Open with you</em><b id="st-open"></b></button>
+  </header>
+  <div class="ticker" aria-hidden="true"><div id="ticker"></div></div>
 
-<section class="hero">
-  <div class="wrap">
-    <p class="status" id="status"></p>
-    <h1 id="hero-h1">Complex fit-out.<br>Controlled path to TOP.</h1>
-    <p class="lead" id="hero-lead">Two units, one repair plant, one team. Everything about fitting out 7C and 7D Seletar Aerospace Link in one place: what goes where, what it should cost, who has to approve it and when it can be running. Touch anything. Tell us where we are wrong.</p>
-  </div>
-</section>
+  <!-- ═════════ COMMAND: one map, from the sky to the machine ═════════ -->
+  <section class="mod cm" id="m-command">
+    <div id="map" role="application" aria-label="Map of 7C and 7D with your layout and equipment"></div>
+    <div class="cm-veil"></div>
 
-<section class="plant" id="plant" data-fb="The plant">
-  <div class="stage">
-    <div class="stage-tools">
-      <div class="seg" id="viewseg" role="group" aria-label="View"><button type="button" data-v="3d" class="on">3D model</button><button type="button" data-v="dwg">Your drawing</button></div>
-      <div class="chips" id="catchips" role="group" aria-label="Show"></div>
-    </div>
-    <div class="view3d" id="view3d"><canvas id="scene" aria-label="3D model of the two units"></canvas><div id="pins"></div><p class="hint" id="hint">Drag to turn. Scroll to zoom. Select a number.</p></div>
-    <div class="viewdwg" id="viewdwg" hidden><div class="dwg"><img src="img/layout.jpg" alt="Your draft equipment layout, revision 0" loading="lazy"><div id="dwgpins"></div></div></div>
-    <aside class="detail" id="detail" aria-live="polite"></aside>
-  </div>
-  <div class="wrap"><div class="facts" id="facts"></div><p class="fine">The 3D model is a simplified picture built from your draft layout, revision 0. It is not to scale.</p></div>
-</section>
-
-<section id="site" data-fb="The map">
-  <div class="wrap">
-    <h2>Your ground at Seletar</h2>
-    <p class="lead">The two units from above, with what sits around them. Select a place to fly there.</p>
-    <div class="mapbox">
-      <div id="map" aria-label="Satellite map of the site"></div>
-      <div class="mapside"><div class="seg" id="mapseg" role="group" aria-label="Map style"><button type="button" data-s="sat" class="on">Satellite</button><button type="button" data-s="street">Street</button></div><div id="places"></div></div>
-    </div>
-    <p class="fine">Imagery: Esri World Imagery. Outlines and streets: OpenStreetMap contributors. Distances are straight lines. The satellite photo can be older than the buildings.</p>
-  </div>
-</section>
-
-<section class="dark" id="cost" data-fb="The cost">
-  <div class="wrap">
-    <h2>What the whole job should cost</h2>
-    <p class="lead">A budget before quotations. Move the construction figure to test your own number.</p>
-    <div class="sum">
-      <div class="sum-total"><span class="k">All in</span><b id="c-total"></b><span class="k" id="c-range"></span></div>
-      <div class="sum-bar" id="c-bar" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>
-      <div class="sum-legend">
-        <div><i class="d1"></i><span>Construction, paid to the builder</span><b id="c-con"></b></div>
-        <div><i class="d2"></i><span>Design and approvals</span><b id="c-fee"></b></div>
-        <div><i class="d3"></i><span>Project management</span><b id="c-pm"></b></div>
+    <div class="cm-head" id="cm-head">
+      <button type="button" class="glass pillbtn cm-back" id="back">‹ Overview</button>
+      <h1>Ready to build<br><span>7C &amp; 7D, together.</span></h1>
+      <div class="cm-big"><b id="h-total"></b><span>all in, before quotations.<br><i id="h-range"></i></span></div>
+      <div class="cm-stats">
+        <div><b id="h-sys"></b><span>systems traced from your drawing</span></div>
+        <div><b id="h-lines"></b><span>priced lines in the cost plan</span></div>
+        <div><b id="h-auth"></b><span>authorities mapped to the floor</span></div>
+        <div><b class="hi" id="h-open"></b><span>answers still open with you</span></div>
       </div>
-      <div class="sum-ctl">
-        <label for="c-slider">Construction budget</label>
-        <input type="range" id="c-slider" step="10000">
-        <div class="seg dk" id="pmseg" role="group" aria-label="Project management rate"></div>
-      </div>
-      <p class="sum-say" id="c-say"></p>
-    </div>
-    <div class="cols">
-      <div>
-        <h3>Where the construction money goes</h3>
-        <p class="sub">Each bar runs from the lowest to the highest we expect for that package.</p>
-        <div class="pk" id="pk"></div>
-      </div>
-      <div>
-        <h3>Design and approvals</h3>
-        <div class="fees" id="fees"></div>
-        <h3 class="mt">How we tested the budget</h3>
-        <div class="checks" id="checks"></div>
+      <div class="cm-brief" id="brief" aria-live="polite"></div>
+      <div class="cm-cta">
+        <button type="button" class="btn" id="go-walk">Walk the plant</button>
+        <button type="button" class="btn ghost" data-go="cost">Open the cost plan</button>
       </div>
     </div>
-  </div>
-</section>
 
-<section id="prices" data-fb="Material prices">
-  <div class="wrap">
-    <h2>Material prices, up and down</h2>
-    <p class="lead">Official Singapore prices for what your plinths, foundations, fire wall and X-ray room are made of. This chart reads the government feed each time you open the page.</p>
-    <div class="ptools"><div class="seg" id="pseg" role="group" aria-label="Period"><button type="button" data-m="12">1 year</button><button type="button" data-m="36" class="on">3 years</button><button type="button" data-m="72">6 years</button></div><span class="fine" id="psrc"></span></div>
-    <div class="pgrid" id="pgrid"></div>
-    <p class="note" id="pnote"></p>
-  </div>
-</section>
-
-<section class="grey" id="delivery" data-fb="How it is delivered">
-  <div class="wrap">
-    <h2>Two ways to get it built</h2>
-    <p class="lead">Switch between them. The checks and the price work differently.</p>
-    <div class="seg big" id="mseg" role="group" aria-label="Delivery route"></div>
-    <div class="model" id="model"></div>
-    <p class="fine" id="mnote"></p>
-  </div>
-</section>
-
-<section id="way" data-fb="How we work">
-  <div class="wrap">
-    <h2>Run the way you run a repair</h2>
-    <p class="lead">You hold your shop to turnaround, traceability and one standard. We hold the fit-out to the same three things.</p>
-    <div class="way" id="way-cards"></div>
-  </div>
-</section>
-
-<section class="grey" id="approvals" data-fb="Approvals">
-  <div class="wrap">
-    <h2>Eight authorities stand between the drawing and TOP</h2>
-    <p class="lead">Select one to see what it has to clear and who leads it. This is our working map and is confirmed in the feasibility stage.</p>
-    <div class="auth" id="auth"></div>
-  </div>
-</section>
-
-<section id="timeline" data-fb="The timeline">
-  <div class="wrap">
-    <h2>When do you want to be in production?</h2>
-    <p class="lead">Pick a date. The plan works backwards from it, and the marker for today moves every day.</p>
-    <div class="tl-ctl"><label for="tl-date">Production starts</label><input type="date" id="tl-date"><span class="verdict" id="tl-verdict"></span></div>
-    <div class="tl" id="tl"></div>
-    <p class="fine">Stage lengths are typical for a fit-out of this kind and are firmed up in the feasibility stage. Authority timing is outside anyone's control.</p>
-  </div>
-</section>
-
-<section class="grey" id="savings" data-fb="Ways to save">
-  <div class="wrap">
-    <h2>Six ways to spend less</h2>
-    <p class="lead">Tick the ones you want us to pursue. They go into your feedback.</p>
-    <div class="sav" id="sav"></div>
-  </div>
-</section>
-
-<section id="asks" data-fb="Your list">
-  <div class="wrap asks">
-    <div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/><circle cx="60" cy="60" r="52" id="ringarc"/></svg><b id="ringn"></b><span>sent to us</span></div>
-    <div>
-      <h2>What we need from you</h2>
-      <p class="lead">Every item here removes a guess from the budget. Tick what you have sent.</p>
-      <ul class="todo" id="todo"></ul>
+    <div class="cm-layers">
+      <div class="glass seg" id="layers" role="group" aria-label="Show on the map">
+        <button type="button" data-l="systems" aria-pressed="true">Systems</button>
+        <button type="button" data-l="questions" aria-pressed="false">Open questions</button>
+        <button type="button" data-l="approvals" aria-pressed="false">Approvals</button>
+        <button type="button" data-l="cost" aria-pressed="false">Cost</button>
+        <button type="button" data-l="routes" aria-pressed="false">What connects</button>
+        <button type="button" data-l="limits" aria-pressed="false">Site limits</button>
+      </div>
     </div>
-  </div>
-</section>
 
-</main>
+    <div class="cm-views">
+      <div class="glass seg" id="views" role="group" aria-label="View">
+        <button type="button" data-v="sky">Sky</button>
+        <button type="button" data-v="estate">Estate</button>
+        <button type="button" data-v="site" aria-pressed="true">Site</button>
+        <button type="button" data-v="plan">Your drawing</button>
+        <button type="button" data-v="walk">Inside</button>
+      </div>
+      <button type="button" class="glass pillbtn" id="spin" aria-pressed="true">Turning</button>
+    </div>
 
-<footer><div class="wrap"><img src="img/logo.png" alt="" width="34" height="34"><p><b>CVC Engineers Pte Ltd</b><br>Prepared for discussion. Figures are budget estimates before quotations and are not an offer.</p><p class="fine" id="foot"></p></div></footer>
+    <aside class="cm-card glass2" id="card" hidden aria-live="polite"></aside>
+    <p class="cm-credit">Imagery © Esri. Your layout, revision 0, placed on the map by us. Heights are indicative.</p>
+  </section>
 
-<button type="button" class="fab" id="fab" aria-haspopup="dialog">Give feedback<span id="fabn" hidden></span></button>
-<dialog id="sheet" aria-labelledby="sheet-h">
-  <form method="dialog"><button class="x" aria-label="Close">Close</button></form>
-  <h2 id="sheet-h">Tell us straight</h2>
-  <p class="lead">Mark each part, add a line if you want, and send it. Nothing leaves your device until you press send.</p>
-  <div id="fbrows"></div>
-  <label class="fb-all" for="fb-note">Anything else</label>
-  <textarea id="fb-note" rows="3" placeholder="What is missing, wrong or unclear"></textarea>
-  <div class="fb-send" id="fbsend"></div>
-</dialog>
+  <!-- ═════════ COST PLAN ═════════ -->
+  <section class="mod cp" id="m-cost" hidden>
+    <div class="cp-scroll">
+      <div class="cp-top">
+        <div class="cp-title">
+          <h2>Cost plan</h2>
+          <p>Pre-tender estimate, set out the way a quantity surveyor builds one. No quotations yet: at tender, our quantity surveyor replaces every line with a measured, competed price.</p>
+        </div>
+        <div class="cp-sum" id="cp-sum"></div>
+        <div class="cp-ctl" id="cp-ctl"></div>
+      </div>
+      <section class="panel cp-wide" id="cp-sw"></section>
+      <div class="cp-grid">
+        <div class="cp-main">
+          <div class="cp-tools">
+            <div class="glass seg" id="cp-view" role="group" aria-label="Table">
+              <button type="button" data-x="0" aria-pressed="true">Packages</button>
+              <button type="button" data-x="1" aria-pressed="false">Every line</button>
+            </div>
+            <span class="cp-key"><i class="k-d"></i>Read off a drawing<i class="k-r"></i>Checked against a published rate<i class="k-a"></i>Allowance until you answer<i class="k-c"></i>Only if needed</span>
+          </div>
+          <div class="cp-table" id="cp-table" role="table" aria-label="Cost plan"></div>
+          <div class="cp-foot" id="cp-foot"></div>
+        </div>
+      </div>
+      <div class="cp-below">
+        <section class="panel" id="cp-fee"></section>
+        <section class="panel" id="cp-chk"></section>
+      </div>
+      <p class="cp-fine">Figures are budget estimates for discussion and are not an offer. Prepared by CVC Engineers Pte Ltd. <span id="foot"></span></p>
+    </div>
+  </section>
+
+</div>
 
 <script src="data/project.js"></script>
 <script src="data/materials.js"></script>
-<script src="data/site.js"></script>
-<script src="assets/vendor/leaflet.js"></script>
-<script src="assets/vendor/three.min.js"></script>
-<script src="assets/vendor/OrbitControls.js"></script>
-<script src="assets/app.js"></script>
-<script src="assets/scene.js"></script>
+<script src="assets/vendor/maplibre-gl.js"></script>
+<script src="assets/core.js"></script>
+<script src="assets/command.js"></script>
+<script src="assets/cost.js"></script>
 </body>
 </html>
