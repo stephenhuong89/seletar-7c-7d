@@ -350,7 +350,8 @@ input[role=switch]:checked::after{transform:translateX(17px)}
 .aw-out b{font-size:21px;letter-spacing:-.03em}
 .aw-out span{font-size:12px;font-weight:650}
 .aw-out li.m b{color:var(--gold)}
-.aw-out li.w span{font-weight:400;color:var(--faint)}
+.aw-out li.w span,.aw-out li:first-child span{font-weight:400;color:var(--faint)}
+.aw-out li:nth-child(3) span{font-weight:400;color:var(--faint)}
 .ride{margin-top:12px}
 .ride button{width:100%;display:grid;grid-template-columns:minmax(0,1fr) 38px 64px;gap:2px 10px;align-items:baseline;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:8px 6px;margin:0 -6px;width:calc(100% + 12px);border-radius:8px;cursor:pointer;font-size:13px}
 .ride button:hover,.ride button[aria-current]{background:rgba(255,255,255,.06)}
