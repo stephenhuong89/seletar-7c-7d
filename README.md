@@ -52,8 +52,8 @@ The CVC logo is the home button on every screen: it returns to Command at the op
 
 Screen `#stake`, code in `assets/stake.js`, parties in `data/project.js` under `stake`.
 
-- A point is one party with a say on one system. The grid is 22 parties against the 16 systems: 143 points at the start.
-- A point is ready when every open question on that system has been ticked. Ticking an answer here or on any other screen moves every count.
+- An agreement is one party saying yes to one system. 22 parties against the 16 systems give 143 agreements at the start. The main view is one bar per party (how many of the 16 systems it has a say on); tapping a party lights its systems on the floor plan.
+- An agreement is ready to close when every open question on that system has been ticked. Ticking an answer here or on any other screen moves every count.
 - Each party is found by a rule, not listed by hand: by category of system, by the authority named in the approvals, or by the design lead. Change the systems and the grid follows.
 - The Employer's five functions, and which function holds each answer, are our reading of a repair station. The Employer corrects it in `stake.parties` and `stake.owner`.
 - Figures shown for each party come from text already in `data/project.js`, with the source marked: your drawing, JTC as-built drawings, measured on the map, the cost estimate, or still a question.

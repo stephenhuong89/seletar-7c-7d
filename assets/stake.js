@@ -1,5 +1,5 @@
 /* Stakeholders: every party with a say, counted against the systems on the drawing.
-   A point = one party with a say on one system. It is ready to close once every question on that system is answered.
+   An agreement = one party saying yes to one system. It is ready to close once every question on that system is answered.
    Nothing here is typed in as a total: every count is worked out from data/project.js, so it moves when an answer is ticked. */
 (function () {
   "use strict";
@@ -56,37 +56,31 @@
   function orders(M) {
     var nx = M.next;
     $("#sk-orders").innerHTML =
-      "<li class='order plain'><em>On this fit-out</em><b>" + PT.length + " parties, " + M.pts + " points of agreement</b>A point is one party with a say on one of the " + Z.length + " systems, counted from your drawing and the approvals each system needs.</li>" +
-      "<li class='order " + (M.ready === M.pts ? "fx" : "time") + "'><em>Ready to close</em><b>" + M.ready + " of " + M.pts + " points</b>" +
-        (M.ready === M.pts ? (M.openN ? "Every system has its answers. " + plural(M.openN, "answer") + " for the whole project " + (M.openN === 1 ? "is" : "are") + " still open." : "Every answer is in. Each point can now be taken to agreement.") : M.ready ? plural(M.zReady, "system") + " of " + Z.length + " " + (M.zReady === 1 ? "has" : "have") + " every answer in. The rest wait on " + plural(M.openN, "answer") + " from you." : "Every system still waits on at least one of your " + M.openN + " answers. None of the " + M.pts + " can be closed before then.") + "</li>" +
-      (nx ? "<li class='order hot'><em>Next move</em><b>Question " + nx.n + " holds " + (nx.pts ? plural(nx.pts, "point") : "the whole project") + "</b>" + esc(nx.t) + ". We expect " + esc(nx.owner.p.n) + " to hold it.<button type='button' class='linkbtn' data-jump='sk-queue'>See all " + plural(M.openN, "open answer") + " ›</button></li>"
+      "<li class='order plain'><em>On this fit-out</em><b>" + PT.length + " parties, " + M.pts + " agreements to reach</b>One agreement is one party saying yes to one of your " + Z.length + " systems. Counted from your drawing and the approvals each system needs.</li>" +
+      "<li class='order " + (M.ready === M.pts ? "fx" : "time") + "'><em>Ready to close</em><b>" + M.ready + " of " + M.pts + " agreements</b>" +
+        (M.ready === M.pts ? (M.openN ? "Every system has its answers. " + plural(M.openN, "answer") + " for the whole project " + (M.openN === 1 ? "is" : "are") + " still open." : "Every answer is in. Each one can now be taken to the party concerned.") : M.ready ? plural(M.zReady, "system") + " of " + Z.length + " " + (M.zReady === 1 ? "has" : "have") + " every answer in. The rest wait on " + plural(M.openN, "answer") + " from you." : "Every system still waits on at least one of your " + M.openN + " answers. None of the " + M.pts + " can be closed before then.") + "</li>" +
+      (nx ? "<li class='order hot'><em>Next move</em><b>Question " + nx.n + (nx.pts ? " unlocks " + plural(nx.pts, "agreement") : " holds the whole project") + "</b>" + esc(nx.t) + ". We expect " + esc(nx.owner.p.n) + " to hold it.<button type='button' class='linkbtn' data-jump='sk-queue'>See all " + plural(M.openN, "open answer") + " ›</button></li>"
           : "<li class='order fx'><em>Next move</em><b>Freeze the layout</b>All " + P.asks.length + " answers are in, so the design can start from a fixed layout.</li>");
   }
 
-  /* ---------- the grid: parties down, systems across ---------- */
+  /* ---------- who has a say, and on how much: one bar per party ---------- */
   function grid(M) {
-    var zOn = sel.t === "z" ? sel.id : null, pOn = sel.t === "p" ? sel.id : null;
-    var head = Z.map(function (z) {
-      return "<th scope='col'" + (zOn === z.id ? " class='on'" : "") + "><button type='button' data-zone='" + z.id + "' title='" + esc(z.n + ". " + z.name) + "'><span>" + esc(K.short[z.id] || z.name) + "</span><i style='background:" + P.cats[z.cat].color + "'></i><b>" + z.n + "</b></button></th>";
-    }).join("");
+    var zOn = sel.t === "z" ? sel.id : null, pOn = sel.t === "p" ? sel.id : null, N = Z.length;
     var body = K.groups.map(function (g) {
-      return "<tbody><tr class='sk-gr'><th colspan='" + (Z.length + 2) + "' scope='rowgroup'>" + esc(g.n) + "<small>" + esc(g.s) + "</small></th></tr>" +
-        PT.filter(function (o) { return o.p.g === g.id; }).map(function (o) {
-          var pm = M.parties[o.id];
-          return "<tr data-p='" + o.id + "'" + (pOn === o.id ? " class='on'" : "") + "><th scope='row'><button type='button' data-party='" + o.id + "'>" + esc(o.p.n) + "</button></th>" +
-            Z.map(function (z) {
-              var c = zOn === z.id ? "col" : "";
-              if (!o.has[z.id]) return "<td" + (c ? " class='col'" : "") + "></td>";
-              var zm = M.zones[z.id];
-              return "<td class='pt " + (zm.ready ? "r" : "o") + (c ? " col" : "") + "' title='" + esc(o.p.n + " · " + z.n + ". " + z.name + ": " + (zm.ready ? "ready to close" : "waits on " + qList(zm.open))) + "'><i></i></td>";
-            }).join("") + "<td class='sk-n'><b>" + pm.ready + "</b> of " + pm.n + "</td></tr>";
-        }).join("") + "</tbody>";
+      var rows = PT.filter(function (o) { return o.p.g === g.id; }).sort(function (x, y) { return y.z.length - x.z.length; });
+      return "<li class='sk-gh'>" + esc(g.n) + "<small>" + esc(g.s) + "</small></li>" + rows.map(function (o) {
+        var pm = M.parties[o.id], hit = zOn && o.has[zOn];
+        return "<li><button type='button' class='sk-row" + (pOn === o.id ? " on" : "") + (hit ? " hit" : "") + "' data-party='" + o.id + "' aria-pressed='" + (pOn === o.id) + "'>" +
+          "<span class='nm'>" + esc(o.p.n) + "</span>" +
+          "<span class='br' aria-hidden='true'><i class='w' style='width:" + (pm.n / N * 100).toFixed(2) + "%'></i><i class='r' style='width:" + (pm.ready / N * 100).toFixed(2) + "%'></i></span>" +
+          "<span class='ct'><b>" + pm.n + "</b> of " + N + "</span><span class='cs'>" + short(pm.cost) + "</span></button></li>";
+      }).join("");
     }).join("");
-    var foot = "<tfoot><tr><th scope='row'>Parties on each system</th>" + Z.map(function (z) { return "<td" + (zOn === z.id ? " class='col'" : "") + ">" + M.zones[z.id].k + "</td>"; }).join("") + "<td class='sk-n'><b>" + M.pts + "</b></td></tr>" +
-      "<tr><th scope='row'>Possible two-party lines</th>" + Z.map(function (z) { return "<td" + (zOn === z.id ? " class='col'" : "") + ">" + M.zones[z.id].pairs + "</td>"; }).join("") + "<td class='sk-n'><b>" + M.pairs + "</b></td></tr></tfoot>";
-    $("#sk-grid").innerHTML = "<div class='sk-head'><div><h3>Who has a say on what</h3><p class='sub'>Tap a party or a system.</p></div>" +
+    $("#sk-grid").innerHTML = "<div class='sk-head'><div><h3>Who has a say, and on how much</h3><p class='sub'>" +
+      (zOn ? "The marked parties have a say on " + esc(ZBY[zOn].name) + ". Tap a party to see all of its systems." : "Each bar is how many of your " + N + " systems that party has a say on. Tap one, and its systems light up on your floor plan.") + "</p></div>" +
       "<div class='mk-legend'><span><i class='sk-lg o'></i>Waits on an answer from you</span><span><i class='sk-lg r'></i>Ready to close</span></div></div>" +
-      "<div class='sk-wrap'><table class='sk-t'><thead><tr><th></th>" + head + "<th class='sk-n'>Ready</th></tr></thead>" + body + foot + "</table></div>";
+      "<ul class='sk-list'><li class='sk-cols' aria-hidden='true'><span></span><span></span><span>Systems</span><span>Cost in them</span></li>" + body + "</ul>" +
+      "<p class='fine'>Cost in them is the construction estimate for the systems that party has a say on. Parties share systems, so the column does not add up to the total.</p>";
   }
 
   /* ---------- the plan, lit for the selected party or system ---------- */
@@ -104,7 +98,7 @@
     if (!nums.length) return "<p class='sk-none'>Nothing. Every answer this needs is in.</p>";
     return "<ul class='sk-asks'>" + nums.map(function (n) {
       var a = M.asks[n - 1];
-      return "<li" + (a.done ? " class='done'" : "") + "><label><input type='checkbox' data-ask='" + n + "'" + (a.done ? " checked" : "") + "><span><b>" + n + ".</b> " + esc(a.t) + "</span></label><em>" + (a.pts ? plural(a.pts, "point") : "Whole project") + "</em></li>";
+      return "<li" + (a.done ? " class='done'" : "") + "><label><input type='checkbox' data-ask='" + n + "'" + (a.done ? " checked" : "") + "><span><b>" + n + ".</b> " + esc(a.t) + "</span></label><em>" + (a.pts ? plural(a.pts, "agreement") : "Whole project") + "</em></li>";
     }).join("") + "</ul>";
   }
   function fitOf(o, M) {
@@ -129,15 +123,16 @@
       var waits = Object.keys(wait).map(Number).sort(function (a, b) { return a - b; });
       h = "<p class='sk-k'>" + esc(GBY[p.g].n) + "</p><h3>" + esc(p.n) + (p.g === "auth" ? " <small>" + esc(P.authorities[p.id]) + "</small>" : "") + "</h3>" +
         "<p class='sub'>" + esc(ruleOf(p)) + (p.g !== "auth" && needOf(p) ? " They need: " + esc(needOf(p).charAt(0).toLowerCase() + needOf(p).slice(1)) : "") + "</p>" +
-        stats([[pm.n, "of " + Z.length + " systems"], [short(pm.cost), "of the construction estimate sits in them"], [pm.ready + " of " + pm.n, "points ready to close"]]) +
-        plan(M) + fitOf(o, M) +
+        plan(M) +
+        stats([[pm.n, "of " + Z.length + " systems, lit on the plan"], [short(pm.cost), "of the construction estimate sits in them"], [pm.ready + " of " + pm.n, "agreements ready to close"]]) +
+        fitOf(o, M) +
         (p.g === "emp" && mine.length ? "<h4>Answers we expect them to hold</h4>" + askList(mine, M) : "<h4>" + (p.g === "emp" ? "Their systems wait on" : "They wait on these answers from you") + "</h4>" + askList(waits, M)) +
         "<h4>Keeping in step</h4><p class='sk-keep'>" + esc(p.keep) + "</p>";
     } else {
       var z = ZBY[sel.id], zm = M.zones[z.id];
       h = "<p class='sk-k'>System " + z.n + " of " + Z.length + " · " + esc(P.cats[z.cat].name) + " · " + esc(z.unit) + "</p><h3>" + esc(z.name) + "</h3><p class='sub'>" + esc(z.what) + "</p>" +
-        stats([[zm.k, "parties have a say"], [zm.pairs, "possible two-party lines"], [short(zm.cost), "in the construction estimate"]]) +
         plan(M) +
+        stats([[zm.k, "parties have a say"], [zm.pairs, "possible two-party lines"], [short(zm.cost), "in the construction estimate"]]) +
         "<h4>Who has a say</h4>" + K.groups.map(function (g) {
           var a = PT.filter(function (o) { return o.p.g === g.id && o.has[z.id]; });
           return a.length ? "<div class='sk-chips'><span>" + esc(g.n) + "</span>" + a.map(function (o) { return "<button type='button' data-party='" + o.id + "'>" + esc(o.p.n) + "</button>"; }).join("") + "</div>" : "";
@@ -150,13 +145,13 @@
 
   /* ---------- the answers, ranked by what each holds ---------- */
   function queue(M) {
-    $("#sk-queue").innerHTML = "<h3>Your answers, by what each one holds</h3><p class='sub'>Tick an answer when it is given. Every count on this screen moves at once.</p>" +
+    $("#sk-queue").innerHTML = "<h3>Your answers, by how many agreements each one unlocks</h3><p class='sub'>Tick an answer when it is given. Every count on this screen moves at once.</p>" +
       "<ul class='sk-q'>" + M.queue.map(function (a) {
         return "<li" + (a.done ? " class='done'" : "") + "><label><input type='checkbox' data-ask='" + a.n + "'" + (a.done ? " checked" : "") + "><span><b>" + a.n + ".</b> " + esc(a.t) + "</span></label>" +
           "<button type='button' class='sk-own' data-party='" + a.owner.id + "'>" + esc(a.owner.p.n) + "</button>" +
           "<div class='sk-bar'><i style='width:" + (a.pts / M.max * 100).toFixed(1) + "%'></i></div><b class='sk-v'>" + (a.pts || "") + "</b><em>" + (a.pts ? plural(a.zs.length, "system") : "Whole project") + "</em></li>";
       }).join("") + "</ul>" +
-      "<p class='fine'>The bar is the number of points on systems that wait on that answer. A system can wait on more than one answer, so the bars add up to more than " + M.pts + ". The function named beside each answer is our reading of who holds it.</p>";
+      "<p class='fine'>The bar is the number of agreements that wait on that answer. A system can wait on more than one answer, so the bars add up to more than " + M.pts + ". The function named beside each answer is our reading of who holds it.</p>";
   }
 
   /* ---------- how much coordination that is ---------- */
