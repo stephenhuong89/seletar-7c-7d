@@ -3,7 +3,8 @@
 Static platform. No build step. Works on GitHub Pages.
 
 ## Modules
-- **Command** (`assets/command.js`): one map from the sky to the machine. Satellite, the client's layout placed on the two units, and every system raised in 3D from its outline on that layout. Layers: systems, open questions, approvals, cost, what connects, site limits.
+- **Command** (`assets/command.js`): one map from the sky to the machine. Satellite, the client's layout placed on the two units, and every system modelled in 3D where that layout shows it. Layers: systems, open questions, approvals, cost, what connects, site limits. Three views (Site, Your drawing, Inside), each with Turn on or off; Site and Your drawing can switch to "Drawing only", which hides every marking so the layout reads as drawn.
+- **Model kit** (`assets/model.js`): the equipment shapes (tanks, furnace chamber, lathes, booths, switchboards, rooms cut at waist height), about 570 simple solids placed in drawing pixels. Shapes and heights are indicative, not vendor dimensions. The Cost layer keeps plain bars, because there the height is the money.
 - **Cost plan** (`assets/cost.js`): pre-tender estimate in 12 packages and 59 lines, with the decisions that move it.
 
 ## To update

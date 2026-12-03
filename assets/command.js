@@ -1,5 +1,5 @@
 /* Command: one map from the sky down to the machine. Satellite, then the client's own drawing
-   placed on the two units, then every system raised in 3D from its outline on that drawing. */
+   placed on the two units, then every system modelled in 3D where that drawing shows it (assets/model.js). */
 (function () {
   "use strict";
   var A = window.App, P = A.P, G = P.geo, S = A.S, $ = A.$, $$ = A.$$, esc = A.esc;
@@ -13,7 +13,7 @@
     return [G.lng + e / (111320 * COS), G.lat + n / 110574];
   }
   function rect(b) { return [[ll(b[0], b[1]), ll(b[0] + b[2], b[1]), ll(b[0] + b[2], b[1] + b[3]), ll(b[0], b[1] + b[3]), ll(b[0], b[1])]]; }
-  function circ(c, r) { var a = [], i; for (i = 0; i <= 32; i++) a.push(ll(c[0] + r * Math.cos(i / 32 * 2 * Math.PI), c[1] + r * Math.sin(i / 32 * 2 * Math.PI))); return [a]; }
+  function circ(c, r, n) { var a = [], i; n = n || 32; for (i = 0; i <= n; i++) a.push(ll(c[0] + r * Math.cos(i / n * 2 * Math.PI), c[1] + r * Math.sin(i / n * 2 * Math.PI))); return [a]; }
   function poly(p) { return p.c ? circ(p.c, p.r) : rect(p); }
   function mid(p) { return p.c ? p.c : [p[0] + p[2] / 2, p[1] + p[3] / 2]; }
   function feat(geom, props) { return { type: "Feature", properties: props, geometry: geom }; }
@@ -22,7 +22,7 @@
   var HOME = ll(849, 700);
 
   /* ---------- state ---------- */
-  var layer = "systems", sel = null, selLimit = null, catOff = {}, authSel = null, routeOff = {}, flat = false, view = "site", spin = true, ready = false;
+  var layer = "systems", sel = null, selLimit = null, catOff = {}, authSel = null, routeOff = {}, flat = false, view = "site", spin = true, bare = false, ready = false;
   var ZBY = {}; P.zones.forEach(function (z) { ZBY[z.id] = z; });
   var phone = function () { return window.innerWidth < 900; };
   var RM = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -73,6 +73,18 @@
     });
     return fc(f);
   }
+  /* the equipment model: every solid takes its system's colour for the layer in view, shaded by its tone */
+  var NEUT = { n: "#a9b5bf", k: "#232b31", s: "#d3d6da", c: "#7f888f", w: "#58c6e6" };
+  function tint(col, tone) {
+    if (typeof tone === "string") return col === DIM ? mix(DIM, NEUT[tone], .22) : NEUT[tone];
+    return tone > 0 ? mix(col, "#ffffff", tone) : tone < 0 ? mix(col, "#05090a", -tone) : col;
+  }
+  function modelData() {
+    var L = {}; P.zones.forEach(function (z) { var col = look(z).col; L[z.id] = col === DIM ? DIM : mix(col, "#c3ccd4", layer === "systems" ? .42 : .2); });
+    return fc((A.kit || []).map(function (k) {
+      return feat({ type: "Polygon", coordinates: k.g.c ? circ(k.g.c, k.g.r, k.g.r < 12 ? 12 : 20) : rect(k.g) }, { id: k.z, col: tint(L[k.z], k.c), b: k.b, t: k.t });
+    }));
+  }
   function limitData() { return fc(P.limits.map(function (l) { return feat({ type: "Polygon", coordinates: rect(l.box) }, { id: l.id, flag: l.flag ? 1 : 0, sel: l.id === selLimit ? 1 : 0 }); })); }
   function routeData() {
     var f = []; P.routes.forEach(function (r) { if (routeOff[r.id]) return; r.lines.forEach(function (l) { f.push(feat({ type: "LineString", coordinates: l.map(function (p) { return ll(p[0], p[1]); }) }, { id: r.id, col: r.color })); }); });
@@ -112,6 +124,8 @@
     map.addLayer({ id: "routes-l", type: "line", source: "routes", layout: { visibility: "none", "line-join": "round" }, paint: { "line-color": ["get", "col"], "line-width": 2.6, "line-dasharray": [0, 4, 3] } });
 
     map.addLayer({ id: "zones-x", type: "fill-extrusion", source: "zones", paint: { "fill-extrusion-color": ["get", "col"], "fill-extrusion-height": ["get", "h"], "fill-extrusion-base": 0, "fill-extrusion-vertical-gradient": true, "fill-extrusion-opacity": .84 } });
+    map.addSource("model", { type: "geojson", data: modelData() });
+    map.addLayer({ id: "model", type: "fill-extrusion", source: "model", paint: { "fill-extrusion-color": ["get", "col"], "fill-extrusion-height": ["get", "t"], "fill-extrusion-base": ["get", "b"], "fill-extrusion-vertical-gradient": true, "fill-extrusion-opacity": .97 } });
     map.addSource("walls", { type: "geojson", data: fc([feat({ type: "Polygon", coordinates: [rect(all)[0], rect([all[0] + t, all[1] + t, all[2] - 2 * t, all[3] - 2 * t])[0].slice().reverse()] }, {}), feat({ type: "Polygon", coordinates: rect([u.c[0] - 3, u.c[1], 6, u.c[3]]) }, {})]) });
     map.addLayer({ id: "walls", type: "fill-extrusion", source: "walls", paint: { "fill-extrusion-color": "#cfe4ff", "fill-extrusion-height": G.height, "fill-extrusion-opacity": .1 } });
 
@@ -129,8 +143,8 @@
     /* warning flags on the limits */
     P.limits.forEach(function (l) { if (!l.flag) return; var b = el("button", "flag", "!"); b.type = "button"; b.setAttribute("aria-label", l.name); b.onclick = function (e) { e.stopPropagation(); pickLimit(l.id); }; flags.push(mark(b, ll(l.box[0] + l.box[2] / 2, l.box[1] + l.box[3] / 2))); });
 
-    ["zones-x", "zones-f"].forEach(function (id) {
-      map.on("click", id, function (e) { if (e.features[0]) { e.originalEvent._hit = 1; select(e.features[0].properties.id); } });
+    ["zones-x", "model", "zones-f"].forEach(function (id) {
+      map.on("click", id, function (e) { if (e.features[0] && !e.originalEvent._hit) { e.originalEvent._hit = 1; select(e.features[0].properties.id); } });
       map.on("mouseenter", id, function () { map.getCanvas().style.cursor = "pointer"; });
       map.on("mouseleave", id, function () { map.getCanvas().style.cursor = ""; });
     });
@@ -142,9 +156,11 @@
   });
 
   function zoomClass() { var z = map.getZoom(), c = $("#m-command").classList; c.toggle("z-far", z < 16.2); c.toggle("z-mid", z >= 16.2 && z < 18); c.toggle("z-near", z >= 18); c.toggle("z-in", z >= 19.4); }
-  function drift() { if (spin && !RM && !document.hidden && A.mods.command.on && !map.isMoving()) map.setBearing(map.getBearing() + .02); requestAnimationFrame(drift); }
+  function drift() { if (spin && !RM && !document.hidden && A.mods.command.on && !map.isMoving()) map.setBearing(map.getBearing() + (view === "walk" ? .045 : .02)); requestAnimationFrame(drift); }
   function setSpin(on) { spin = on; var b = $("#spin"); b.setAttribute("aria-pressed", on ? "true" : "false"); b.textContent = on ? "Turning" : "Turn"; }
   $("#spin").onclick = function () { setSpin(!spin); };
+  function setBare(on) { bare = on; var b = $("#marks"); b.setAttribute("aria-pressed", on ? "false" : "true"); b.textContent = on ? "Drawing only" : "Systems on"; if (ready) vis(); }
+  $("#marks").onclick = function () { if (!bare && (sel || selLimit)) { sel = null; selLimit = null; card(); paint(); } setBare(!bare); };
   var DASH = [[0, 4, 3], [.5, 4, 2.5], [1, 4, 2], [1.5, 4, 1.5], [2, 4, 1], [2.5, 4, .5], [3, 4, 0], [0, .5, 3, 3.5], [0, 1, 3, 3], [0, 1.5, 3, 2.5], [0, 2, 3, 2], [0, 2.5, 3, 1.5], [0, 3, 3, 1], [0, 3.5, 3, .5]], di = 0, dt = 0;
   function dash(t) { if (ready && layer === "routes" && !RM && t - dt > 70) { dt = t; di = (di + 1) % DASH.length; map.setPaintProperty("routes-l", "line-dasharray", DASH[di]); } requestAnimationFrame(dash); }
 
@@ -155,13 +171,14 @@
     estate: function () { return { center: [103.8611, 1.4044], zoom: phone() ? 16.3 : 17.1, pitch: 52, bearing: UP - 14 }; },
     site: function () { return { center: HOME, zoom: phone() ? 17.7 : 19, pitch: 58, bearing: UP - 22 }; },
     plan: function () { return { center: ll(862, 770), zoom: phone() ? 17.9 : 19.65, pitch: 0, bearing: UP }; },
-    walk: function () { return { center: ll(700, 860), zoom: phone() ? 19.4 : 20.3, pitch: 68, bearing: UP + 24 }; }
+    walk: function () { return { center: ll(800, 800), zoom: phone() ? 19.2 : 20.5, pitch: 62, bearing: UP + 24 }; }
   };
   function go(v, instant) {
     view = v; flat = v === "plan";
     document.body.classList.toggle("explore", v === "plan" || v === "walk" || !!sel);
     $$("#views button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.v === v ? "true" : "false"); });
-    setSpin(v === "site" && !sel);
+    setSpin(v !== "plan" && !sel);
+    $("#marks").hidden = v === "walk"; if (v === "walk" && bare) setBare(false);
     var o = VIEWS[v](); o.padding = pad(); o.duration = instant || RM ? 0 : 2400; o.essential = true;
     if (ready) { vis(); map.flyTo(o); }
   }
@@ -173,7 +190,10 @@
   function vis() {
     var show = function (id, on) { if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", on ? "visible" : "none"); };
     var lines = layer === "routes" || layer === "limits";
-    show("zones-x", !flat && !lines); show("walls", !flat);
+    var up = !bare && !flat && !lines;
+    show("zones-x", up && layer === "cost"); show("model", up && layer !== "cost"); show("walls", !flat);
+    show("zones-f", !bare); show("zones-l", !bare); show("zones-s", !bare);
+    $("#m-command").classList.toggle("bare", bare);
     show("routes-g", layer === "routes"); show("routes-l", layer === "routes");
     show("limits-f", layer === "limits"); show("limits-l", layer === "limits"); show("bound", layer === "limits");
     map.setPaintProperty("zones-f", "fill-opacity", lines ? .22 : flat ? .34 : .18);
@@ -182,6 +202,7 @@
   function paint() {
     if (!ready) { brief(); head(); return; }
     map.getSource("zones").setData(zoneData());
+    map.getSource("model").setData(modelData());
     map.getSource("limits").setData(limitData());
     map.getSource("routes").setData(routeData());
     P.zones.forEach(function (z) {
@@ -208,7 +229,7 @@
   function brief() {
     var h = "", m = A.calc();
     if (layer === "systems") {
-      h = "<b>" + P.zones.length + " systems, raised from the outlines on your drawing.</b> Select one to see what it needs from the building, who has to agree and what it costs." +
+      h = "<b>" + P.zones.length + " systems, modelled where your drawing shows them.</b> Select one to see what it needs from the building, who has to agree and what it costs." +
         chips(Object.keys(P.cats).map(function (k) { return { id: k, name: P.cats[k].name, color: P.cats[k].color, n: P.zones.filter(function (z) { return z.cat === k; }).length }; }), function (id) { return catOff[id]; }, "cat");
     } else if (layer === "questions") {
       var waiting = P.zones.filter(function (z) { return openOf(z).length; }).length, done = P.asks.length - A.openAsks();
@@ -249,7 +270,7 @@
 
   /* ---------- the card ---------- */
   function select(id) {
-    sel = sel === id ? null : id; selLimit = null; setSpin(false);
+    sel = sel === id ? null : id; selLimit = null; setSpin(false); if (bare) setBare(false);
     document.body.classList.toggle("explore", !!sel || view === "plan" || view === "walk");
     paint(); card();
     if (sel) { var z = ZBY[sel]; map.flyTo({ center: ll.apply(null, mid(z.parts[0])), zoom: Math.max(map.getZoom(), phone() ? 18.6 : 19.5), padding: pad(), duration: RM ? 0 : 1400, essential: true }); }

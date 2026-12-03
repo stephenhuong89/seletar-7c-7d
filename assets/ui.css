@@ -73,6 +73,8 @@ b{font-weight:650}
 .seg.sm button{padding:6px 14px}
 .pillbtn{padding:11px 16px;font-weight:600;font-size:13px;color:#fff;cursor:pointer}
 .pillbtn[aria-pressed="true"]{color:#7fe08a}
+.pillbtn[hidden]{display:none}
+.bare .pin{display:none}
 .btn{border:0;border-radius:99px;background:#fff;color:#05090a;font-weight:650;font-size:15px;padding:13px 22px;cursor:pointer}
 .btn.ghost{background:rgba(255,255,255,.1);color:#fff;border:1px solid var(--line2)}
 .btn:hover{filter:brightness(.92)} .btn.ghost:hover{background:rgba(255,255,255,.18);filter:none}
@@ -613,6 +615,7 @@ body.al-flash.al-warn .stage::before{background:#ffab1a;animation:al-flash 1.2s 
   .seg button{padding:7px 11px;font-size:12.5px}
   .cm-views{bottom:12px;left:0;right:0;transform:none;padding:0 10px;overflow-x:auto;scrollbar-width:none;justify-content:flex-start}
   .cm-views .seg{max-width:none;flex:none}
+  .cm-views{max-width:none;gap:6px} .cm-views .pillbtn{flex:none;padding:9px 11px;font-size:12px;white-space:nowrap} .cm-views .seg button{padding:7px 9px;font-size:12px}
   .cm-credit,.maplibregl-ctrl-bottom-right{display:none}
   body:not(.explore) .place-tag,body:not(.explore) .plate{display:none}
   body.carded .cm-head,body.carded .cm-views{display:none}
