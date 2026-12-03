@@ -649,7 +649,6 @@ body.al-flash.al-warn .stage::before{background:#ffab1a;animation:al-flash 1.2s 
 }
 
 /* ───── stakeholders ───── */
-.st-upd b{margin-left:2px}
 .sk-two{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(340px,1fr);gap:16px;margin-top:22px;align-items:start;max-width:1500px}
 .sk-two .panel+.panel{margin-top:0}
 .sk-head{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:flex-end;justify-content:space-between}

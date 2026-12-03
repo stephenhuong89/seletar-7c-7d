@@ -6,7 +6,7 @@
    at 1724 x 1559), so every shape sits exactly on what the client drew.
    ========================================================================== */
 window.PROJECT = {
-  meta: { name: "Seletar Aerospace Link 7C & 7D", updated: "3 December 2026", status: "Draft for discussion", repo: "stephenhuong89/seletar-7c-7d" },
+  meta: { name: "Seletar Aerospace Link 7C & 7D", updated: "3 December 2026", status: "Draft for discussion" },
 
   /* ---- how the drawing sits on the earth ----
      p0 = front-left outside corner of 7D on the drawing, and where that corner is on the map.

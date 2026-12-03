@@ -59,8 +59,6 @@ Screen `#stake`, code in `assets/stake.js`, parties in `data/project.js` under `
 - Figures shown for each party come from text already in `data/project.js`, with the source marked: your drawing, JTC as-built drawings, measured on the map, the cost estimate, or still a question.
 - Lines of communication: a system with n parties has n × (n − 1) ÷ 2 possible two-party lines. The total is set beside the number of lines if each party speaks to one lead.
 
-The status bar shows "Updated ... ago with Claude". It reads the time of the last change from the public repository named in `meta.repo`, and says "with Claude" only when that change was co-authored by Claude.
-
 ## Live room
 
 Screen `#room`, code in `assets/room.js`, roles and worked examples in `data/project.js` under `room`.
