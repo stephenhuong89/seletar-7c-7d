@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#05090a">
 <title>Seletar 7C & 7D: project command</title>
 <link rel="stylesheet" href="assets/vendor/maplibre-gl.css">
-<link rel="stylesheet" href="assets/ui.css">
+<link rel="stylesheet" href="assets/ui.css?v=3">
 </head>
 <body>
 
@@ -48,7 +48,7 @@
     <div class="cm-head" id="cm-head">
       <button type="button" class="glass pillbtn cm-back" id="back">‹ Overview</button>
       <h1>Ready to build<br><span>7C &amp; 7D, together.</span></h1>
-      <div class="cm-big"><b id="h-total"></b><span>all in, before quotations.<br><i id="h-range"></i></span></div>
+      <div class="cm-big"><b id="h-total"></b><span>working figure, all in, before quotations.<br><button type="button" class="linkbtn" id="h-range" data-go="cost" data-at="cp-range"></button></span></div>
       <div class="cm-stats">
         <div><b id="h-sys"></b><span>systems traced from your drawing</span></div>
         <div><b id="h-lines"></b><span>priced lines in the cost plan</span></div>
@@ -97,6 +97,7 @@
         <div class="cp-sum" id="cp-sum"></div>
         <div class="cp-ctl" id="cp-ctl"></div>
       </div>
+      <section class="panel cp-wide" id="cp-range"></section>
       <section class="panel cp-wide" id="cp-sw"></section>
       <div class="cp-grid">
         <div class="cp-main">
@@ -161,9 +162,9 @@
 <script src="data/project.js"></script>
 <script src="data/market.js"></script>
 <script src="assets/vendor/maplibre-gl.js"></script>
-<script src="assets/core.js"></script>
-<script src="assets/command.js"></script>
-<script src="assets/cost.js"></script>
-<script src="assets/market.js"></script>
+<script src="assets/core.js?v=3"></script>
+<script src="assets/command.js?v=3"></script>
+<script src="assets/cost.js?v=3"></script>
+<script src="assets/market.js?v=3"></script>
 </body>
 </html>

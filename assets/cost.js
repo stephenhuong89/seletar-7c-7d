@@ -22,7 +22,8 @@
     if (w.gst) parts.push(["GST, " + C.gst + "%", w.gst, "c5"]);
     $("#cp-sum").innerHTML =
       "<div class='sum-total'><em>All in" + (S.gst ? ", with GST" : ", before GST") + "</em><b>" + money(w.total) + "</b>" +
-      "<span>" + money(w.con / C.area) + " per m² of construction over " + num(C.area) + " m². Range " + short(m.low.total) + " to " + short(m.high.total) + ".</span></div>" +
+      "<span>" + money(w.con / C.area) + " per m² of construction over " + num(C.area) + " m². A working figure, not a quotation: at layout stage expect " + short(m.low.total) + " to " + short(m.high.total) + ".</span>" +
+      "<button type='button' class='linkbtn' data-jump='cp-range'>Why the range is this wide ›</button></div>" +
       "<div class='sum-right'><div class='sum-bar'>" + parts.map(function (p) { return "<i class='" + p[2] + "' style='flex:" + p[1] + "'></i>"; }).join("") + "</div>" +
       "<div class='sum-parts'>" + parts.map(function (p) { return "<div><i class='" + p[2] + "'></i><span>" + p[0] + "</span><b>" + money(p[1]) + "</b><em>" + pct(p[1] / w.total) + "</em></div>"; }).join("") +
       (saved > 1 ? "<div class='saved'><i></i><span>Taken off by the decisions you have switched on</span><b>" + money(saved) + "</b><em></em></div>" : "") + "</div></div>";
@@ -87,6 +88,89 @@
     $("#cp-foot").innerHTML = f;
   }
 
+  /* Why the range is wide: the gap split by cause, beside the published norm for how an estimate narrows stage by stage.
+     Norm: AACE International Recommended Practice 56R-08, Table 1 (building and general construction), revision of 7 August 2020.
+     Each row: stage, share of design done, low side from/to, high side from/to (per cent of the estimate). */
+  var STAGES = [
+    ["Layout", "only", "0 to 2%", -20, -30, 30, 50],
+    ["Concept", "design", "1 to 15%", -10, -20, 20, 30],
+    ["Design", "developed", "10 to 40%", -5, -15, 10, 20],
+    ["Tender", "drawings", "30 to 75%", -5, -10, 5, 15],
+    ["Pre-tender", "check", "65 to 100%", -3, -5, 3, 10]
+  ];
+  function sgn(v) { var r = Math.round(v); return (r > 0 ? "+" : r < 0 ? "−" : "") + Math.abs(r) + "%"; }
+  function funnel(m, lo, hi) {
+    var box = $("#rg-fun"); if (!box) return;
+    var W = Math.max(280, Math.round(box.clientWidth || 560)), H = W < 420 ? 250 : 290, L = 40, R = 10, T = 16, B = 46;
+    var top = Math.max(60, Math.ceil((hi + 6) / 20) * 20), bot = Math.min(-40, Math.floor((lo - 6) / 20) * 20);
+    var cw = (W - L - R) / STAGES.length, x = function (i) { return L + cw * (i + .5); }, y = function (v) { return T + (top - v) / (top - bot) * (H - T - B); };
+    var poly = function (a, b) { var p = []; STAGES.forEach(function (s, i) { p.push(x(i).toFixed(1) + "," + y(s[a]).toFixed(1)); }); for (var i = STAGES.length - 1; i >= 0; i--) p.push(x(i).toFixed(1) + "," + y(STAGES[i][b]).toFixed(1)); return p.join(" "); };
+    var s = "<svg viewBox='0 0 " + W + " " + H + "' height='" + H + "' role='img' aria-label='How the typical range of an estimate narrows from layout to tender, with this estimate marked at the layout stage'>";
+    for (var v = bot; v <= top; v += 20) s += "<line class='g' x1='" + L + "' x2='" + (W - R) + "' y1='" + y(v) + "' y2='" + y(v) + "'/><text class='ax' x='" + (L - 8) + "' y='" + (y(v) + 4) + "' text-anchor='end'>" + (v ? sgn(v) : "0") + "</text>";
+    s += "<polygon class='f1' points='" + poly(6, 4) + "'/><polygon class='f2' points='" + poly(5, 3) + "'/>";
+    s += "<line class='zero' x1='" + L + "' x2='" + (W - R) + "' y1='" + y(0) + "' y2='" + y(0) + "'/>";
+    STAGES.forEach(function (st, i) {
+      s += "<line class='g v' x1='" + x(i) + "' x2='" + x(i) + "' y1='" + T + "' y2='" + (H - B) + "'/>" +
+        "<text class='ax" + (i ? "" : " end") + "' x='" + x(i) + "' y='" + (H - B + 17) + "' text-anchor='middle'>" + st[0] + "</text><text class='ax" + (i ? "" : " end") + "' x='" + x(i) + "' y='" + (H - B + 31) + "' text-anchor='middle'>" + st[1] + "</text>";
+    });
+    var x0 = x(0), c = 5;
+    s += "<line class='me' x1='" + x0 + "' x2='" + x0 + "' y1='" + y(hi) + "' y2='" + y(lo) + "'/><line class='me' x1='" + (x0 - c) + "' x2='" + (x0 + c) + "' y1='" + y(hi) + "' y2='" + y(hi) + "'/><line class='me' x1='" + (x0 - c) + "' x2='" + (x0 + c) + "' y1='" + y(lo) + "' y2='" + y(lo) + "'/>" +
+      "<circle class='med' cx='" + x0 + "' cy='" + y(0) + "' r='5'/>" +
+      "<text class='ax end' x='" + (x0 + 10) + "' y='" + (y(hi) + 4) + "'>" + sgn(hi) + " · " + short(m.high.total) + "</text>" +
+      "<text class='ax end' x='" + (x0 + 10) + "' y='" + (y(lo) + 4) + "'>" + sgn(lo) + " · " + short(m.low.total) + "</text>" +
+      "<text class='ax end' x='" + (x0 + 10) + "' y='" + (y(0) - 7) + "'>" + short(m.work.total) + "</text>";
+    s += "<rect class='hit' x='" + L + "' y='" + T + "' width='" + (W - L - R) + "' height='" + (H - T) + "' fill='transparent'/></svg><div class='mk-tip' id='rg-tip' hidden></div>";
+    box.classList.toggle('sm', W < 420); box.innerHTML = s; box._g = { L: L, cw: cw, W: W, work: m.work.total };
+  }
+  function funTip(e) {
+    var box = $("#rg-fun"), g = box && box._g, tip = $("#rg-tip"); if (!g || !tip) return;
+    var r = box.getBoundingClientRect(), i = Math.floor((e.clientX - r.left - g.L) / g.cw);
+    if (i < 0 || i >= STAGES.length) { tip.hidden = true; return; }
+    var st = STAGES[i];
+    tip.innerHTML = "<span>" + st[0] + " " + st[1] + " · " + st[2] + " of the design done</span>" +
+      "<div>Low side<b>" + sgn(st[3]) + " to " + sgn(st[4]) + "</b></div><div>High side<b>" + sgn(st[5]) + " to " + sgn(st[6]) + "</b></div>" +
+      "<small>At its widest, on today's working figure:<br>" + short(g.work * (1 + st[4] / 100)) + " to " + short(g.work * (1 + st[6] / 100)) + "</small>";
+    tip.hidden = false;
+    var w = tip.offsetWidth, cx = g.L + g.cw * (i + .5);
+    tip.style.left = Math.max(0, Math.min(g.W - w, cx + (i < 3 ? 14 : -w - 14))) + "px";
+  }
+  function range(m) {
+    var g = { D: 0, R: 0, A: 0, C: 0 }, n = { D: 0, R: 0, A: 0, C: 0 }, nC = 0;
+    m.secs.forEach(function (s) { s.lines.forEach(function (l) { if (l.kind === "C") nC++; if (l.off) return; g[l.kind] += l.high - l.low; n[l.kind]++; }); });
+    var conGap = m.high.con - m.low.con, gap = m.high.total - m.low.total, f = conGap ? gap / conGap : 0;
+    var lo = (m.low.total / m.work.total - 1) * 100, hi = (m.high.total / m.work.total - 1) * 100;
+    var swOn = 0; C.switches.forEach(function (s) { if (S.sw[s.id]) swOn++; });
+    var openN = A.openAsks(), nAsk = P.asks.length, nSw = C.switches.length;
+    var rows = [
+      { k: ["k-c"], v: g.C * f, name: "Items you may not need at all", n: n.C + " of " + nC + " lines still in",
+        how: g.C ? "Your " + nSw + " decisions, just below. " + (swOn ? swOn + " switched on so far." : "None switched on yet.") : "Closed. Every one of these is decided.",
+        who: "You, before design starts", link: g.C ? "<button type='button' class='linkbtn' data-jump='cp-sw'>Make the decisions ›</button>" : "" },
+      { k: ["k-a"], v: g.A * f, name: "Allowances waiting for your answers", n: n.A + " lines",
+        how: "Your " + nAsk + " answers: machine data sheets, gas cylinders, chemicals, waste water, as-built drawings. " + (openN ? openN + " still open." : "All in."),
+        who: "You, as design starts", link: "" },
+      { k: ["k-d", "k-r"], v: (g.D + g.R) * f, name: "The normal spread of market prices", n: (n.D + n.R) + " lines, drawn or rate-checked",
+        how: "Quantities measured from finished drawings, then an open tender where every builder prices the same list.",
+        who: "Our engineers and the quantity surveyor, from design to tender", link: "" }
+    ];
+    var segs = [["k-c", g.C], ["k-a", g.A], ["k-d", g.D], ["k-r", g.R]].filter(function (x) { return x[1] > 0; });
+    $("#cp-range").innerHTML = "<h3>Why the range is this wide</h3>" +
+      "<p class='sub'><b>" + short(m.work.total) + "</b> is a working figure, not a quotation. With only a layout drawn, the honest answer is a range: <b>" + short(m.low.total) + " to " + short(m.high.total) + "</b>, " + sgn(lo) + " to " + sgn(hi) + ". Each part of that gap has a named way to close.</p>" +
+      "<div class='rg-grid'><div class='rg-gap'>" +
+      "<div class='rg-ends'><span>Low <b>" + short(m.low.total) + "</b></span><em><b>" + short(gap) + "</b> between them</em><span>High <b>" + short(m.high.total) + "</b></span></div>" +
+      "<div class='rg-bar' aria-hidden='true'>" + segs.map(function (x) { return "<i class='" + x[0] + "' style='flex:" + x[1] + "'></i>"; }).join("") + "</div>" +
+      "<ul class='rg-rows'>" + rows.map(function (r) {
+        return "<li" + (r.v ? "" : " class='shut'") + "><span class='rg-k'>" + r.k.map(function (k) { return "<i class='" + k + "'></i>"; }).join("") + "</span>" +
+          "<div><b>" + r.name + "</b><small>" + r.n + "</small></div><div class='rg-v'><b>" + short(r.v) + "</b><small>" + (gap ? pct(r.v / gap, 0) + " of the gap" : "") + "</small></div>" +
+          "<p><em>What closes it</em>" + r.how + "</p><p><em>Who and when</em>" + r.who + "</p>" + r.link + "</li>";
+      }).join("") + "</ul></div>" +
+      "<div class='rg-norm'><h4>How an estimate narrows, stage by stage</h4>" +
+      "<div class='mk-legend'><span><i class='lg f1'></i>Typical range at its widest</span><span><i class='lg f2'></i>at its narrowest</span><span><i class='lg me'></i>This estimate today</span></div>" +
+      "<div class='mk-chart rg-fun' id='rg-fun'></div>" +
+      "<p class='fine'>Published practice expects a building estimate made from a layout alone to land 20 to 30% below and 30 to 50% above its figure, and a process plant estimate up to 50% below and 100% above. This plan stands at " + sgn(lo) + " and " + sgn(hi) + ". Tap a stage for its typical range. Source: AACE International, Recommended Practices 56R-08 (building and general construction) and 18R-97 (process industries), revisions of 7 August 2020, Table 1. Typical ranges at 80% confidence, not a promise for this project.</p></div></div>" +
+      "<p class='fine'>Amounts move with the switches and the slider. Each part carries the project management" + (S.gst ? " and GST" : "") + " that rides on construction, so the three add up to the gap above.</p>";
+    funnel(m, lo, hi);
+  }
+
   function switches(m) {
     var totW = 0, totH = 0, on = 0, rows = "";
     C.switches.forEach(function (s) {
@@ -120,7 +204,8 @@
       "<button type='button' class='linkbtn' data-go='market'>See how prices are moving, and what waiting costs ›</button>";
   }
 
-  function render() { var m = A.calc(); summary(m); ctlLabels(); table(m); switches(m); fees(m); }
+  function render() { var m = A.calc(); summary(m); ctlLabels(); range(m); table(m); switches(m); fees(m); }
+  function jump(id) { var el = document.getElementById(id); if (el) el.scrollIntoView({ block: "start", behavior: "smooth" }); }
 
   $("#cp-table").addEventListener("click", function (e) {
     if (e.target.closest("input")) return;
@@ -130,6 +215,11 @@
     var sc = e.target.closest("[data-sec]"); if (sc) { open[sc.dataset.sec] = !open[sc.dataset.sec]; table(A.calc()); }
   });
   $("#cp-table").addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && e.target.matches(".tr")) { e.preventDefault(); e.target.click(); } });
+  document.getElementById("m-cost").addEventListener("click", function (e) { var j = e.target.closest("[data-jump]"); if (j) jump(j.dataset.jump); });
+  $("#cp-range").addEventListener("pointermove", function (e) { if (e.target.closest("#rg-fun")) funTip(e); });
+  $("#cp-range").addEventListener("pointerdown", function (e) { if (e.target.closest("#rg-fun")) funTip(e); });
+  $("#cp-range").addEventListener("pointerleave", function () { var t = $("#rg-tip"); if (t) t.hidden = true; });
+  var rsz; window.addEventListener("resize", function () { clearTimeout(rsz); rsz = setTimeout(function () { if (A.mods.cost.on) range(A.calc()); }, 150); });
   document.getElementById("m-cost").addEventListener("change", function (e) {
     var t = e.target; if (t.dataset.sw) A.flip(t.dataset.sw, t.checked); else if (t.dataset.ask) A.tick(+t.dataset.ask, t.checked);
   });
@@ -140,6 +230,8 @@
 
   A.on(render);
   A.mods.cost = { show: function (arg) {
+    range(A.calc());
+    if (arg && arg.at) { var at = document.getElementById(arg.at); if (at) at.scrollIntoView({ block: "start" }); }
     if (arg && arg.open) { open[arg.open] = true; render(); var r = document.getElementById("sec-" + arg.open); if (r) r.scrollIntoView({ block: "start" }); }
   } };
   controls(); checks(); render();

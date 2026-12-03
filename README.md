@@ -24,3 +24,9 @@ Material prices update on their own: the page reads the official feed from data.
 material prices, import price indices for copper, cables, switchgear, plant and pipework, the construction labour cost index,
 exchange rates and contracts awarded. `data/market.js` is a saved copy used until the live figures arrive; rebuild it with
 `python -I tools/build_market.py`. Which series drive which cost package is set in `data/project.js` under `market.mix`.
+
+## Why the range is wide (cost plan)
+
+The panel under the cost summary splits the gap between the low and high case by cause, read live from the line kinds in `data/project.js`: items only needed if a decision goes one way (closed by the decision switches), allowances (closed by the client's answers), and drawn or rate-checked lines (closed by measured quantities and open tender). Each part is scaled so the three add up to the all-in gap.
+
+The chart beside it is the published norm for how an estimate narrows by stage: AACE International Recommended Practice 56R-08, Table 1 (building and general construction), revision of 7 August 2020, with 18R-97 (process industries) quoted in the caption. The figures sit in `STAGES` in `assets/cost.js`.

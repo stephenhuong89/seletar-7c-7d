@@ -195,7 +195,7 @@
   function head() {
     var m = A.calc();
     $("#h-total").textContent = A.short(m.work.total);
-    $("#h-range").textContent = "Range " + A.short(m.low.total) + " to " + A.short(m.high.total);
+    $("#h-range").textContent = "Layout-stage range " + A.short(m.low.total) + " to " + A.short(m.high.total) + ". Why so wide ›";
     $("#h-sys").textContent = P.zones.length; $("#h-lines").textContent = m.nLines;
     $("#h-auth").textContent = Object.keys(P.authorities).length; $("#h-open").textContent = A.openAsks();
   }

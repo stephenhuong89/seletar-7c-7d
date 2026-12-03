@@ -70,8 +70,8 @@
     if (mods[name] && mods[name].show) mods[name].show(arg);
   }
   document.addEventListener("click", function (e) {
-    var b = e.target.closest("[data-mod]"); if (b) { go(b.dataset.mod); return; }
-    var g = e.target.closest("[data-go]"); if (g) go(g.dataset.go);
+    var b = e.target.closest("button[data-mod]"); if (b) { go(b.dataset.mod); return; }
+    var g = e.target.closest("[data-go]"); if (g) go(g.dataset.go, g.dataset.at ? { at: g.dataset.at } : undefined);
   });
 
   /* ---------- status bar ---------- */
