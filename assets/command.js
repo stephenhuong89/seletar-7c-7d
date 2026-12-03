@@ -195,6 +195,9 @@
   function head() {
     var m = A.calc();
     $("#h-total").textContent = A.short(m.work.total);
+    var mv = A.moved();
+    $("#h-note").innerHTML = "Order of cost estimate, " + (A.S.gst ? "including" : "excluding") + " GST. Subject to authority approvals and tender." +
+      (mv.length ? " <b>Your settings applied. Starting figure " + A.short(A.base0().work.total) + ".</b> <button type='button' class='linkbtn inl' data-reset>Reset</button>" : "");
     $("#h-range").textContent = "Layout-stage range " + A.short(m.low.total) + " to " + A.short(m.high.total) + ". Why so wide ›";
     $("#h-sys").textContent = P.zones.length; $("#h-lines").textContent = m.nLines;
     $("#h-auth").textContent = Object.keys(P.authorities).length; $("#h-open").textContent = A.openAsks();
@@ -219,7 +222,7 @@
         (authSel ? "" : key([["#6cc5ff", "One authority"], ["#ffd166", "Two"], ["#ff9f43", "Three"], ["#ff5a3c", "Four"]]));
     } else if (layer === "cost") {
       h = "<b>Where " + A.short(m.work.con) + " of construction lands on the floor.</b> Taller and redder means more money. Each package is shared equally across the systems it serves, so the split is indicative. Site set-up (" + A.short(m.secs[6].work) + ") belongs to no single system." +
-        "<button type='button' class='linkbtn' data-go='cost'>Open the cost plan ›</button>";
+        "<button type='button' class='linkbtn' data-go='cost'>Open the cost estimate ›</button>";
     } else if (layer === "routes") {
       h = "<b>What has to connect, and how far it has to run.</b> Routes are drawn by us to show the links between the yards and the machines. They are not yet a design." +
         chips(P.routes.map(function (r) { return { id: r.id, name: r.name, color: r.color }; }), function (id) { return routeOff[id]; }, "route");
@@ -271,7 +274,7 @@
         "<h4>What it needs from the building</h4><ul class='needs'>" + z.needs.map(function (n) { return "<li>" + esc(n) + "</li>"; }).join("") + "</ul>" +
         "<h4>Who has to agree</h4><p class='auths'>" + z.auth.map(function (a) { return "<span><b>" + a + "</b>" + esc(P.authorities[a]) + "</span>"; }).join("") + "</p>" +
         (z.asks.length ? "<h4>Open with you</h4><ul class='asks'>" + z.asks.map(function (n) { return "<li><label><input type='checkbox' data-ask='" + n + "'" + (S.asks[n] ? " checked" : "") + "><span>" + esc(P.asks[n - 1]) + "</span></label></li>"; }).join("") + "</ul>" : "") +
-        (secs.length ? "<h4>Where it sits in the cost plan</h4><ul class='costs'>" + secs.map(function (s) { return "<li><button type='button' data-sec='" + s.s.ref + "'><b>" + s.s.ref + "</b><span>" + esc(s.s.name) + "</span><em>" + A.short(s.work) + "</em></button></li>"; }).join("") + "</ul>" : "") +
+        (secs.length ? "<h4>Where it sits in the cost estimate</h4><ul class='costs'>" + secs.map(function (s) { return "<li><button type='button' data-sec='" + s.s.ref + "'><b>" + s.s.ref + "</b><span>" + esc(s.s.name) + "</span><em>" + A.short(s.work) + "</em></button></li>"; }).join("") + "</ul>" : "") +
         "<p class='led'>Led by: " + esc(z.lead) + "</p>";
     }
     c.innerHTML = h; c.hidden = !h; if (h) c.scrollTop = 0;
@@ -288,6 +291,7 @@
     on: true,
     show: function (arg) {
       this.on = true; setTimeout(function () { map.resize(); }, 0);
+      if (arg && arg.home) { sel = null; selLimit = null; setLayer("systems"); card(); go("site"); paint(); }
       if (arg && arg.layer) { setLayer(arg.layer); if (arg.zones) { /* light up a package's systems */ } }
     }
   };

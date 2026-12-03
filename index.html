@@ -7,35 +7,39 @@
 <meta name="theme-color" content="#05090a">
 <title>Seletar 7C & 7D: project command</title>
 <link rel="stylesheet" href="assets/vendor/maplibre-gl.css">
-<link rel="stylesheet" href="assets/ui.css?v=3">
+<link rel="stylesheet" href="assets/ui.css?v=5">
 </head>
 <body>
 
 <aside class="rail" aria-label="Modules">
-  <a class="rail-brand" href="#command" title="CVC Engineers"><img src="img/logo.png" alt="CVC Engineers" width="36" height="36"></a>
+  <a class="rail-brand" href="#command" data-go="command" data-home title="Home" aria-label="Home"><img src="img/logo.png" alt="CVC Engineers" width="36" height="36"></a>
   <nav id="rail-nav">
     <button type="button" data-mod="command" aria-current="page">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3z"/><path d="M9 4v13M15 7v13"/></svg><span>Command</span>
     </button>
     <button type="button" data-mod="cost">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Cost plan</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Cost estimate</span>
     </button>
     <button type="button" data-mod="market">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5-6 4 3 5-8 4 5"/><path d="M3 21h18"/></svg><span>Market</span>
     </button>
+    <button type="button" data-mod="delivery">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-7"/><path d="M12 14c0-4-6-3-6-9"/><path d="M12 14c0-4 6-3 6-9"/><path d="M3.5 7.5L6 5l2.5 2.5M15.5 7.5L18 5l2.5 2.5"/></svg><span>Delivery</span>
+    </button>
   </nav>
-  <p class="rail-next">Next in<br>Delivery<br>Approvals<br>Programme<br>Stakeholders<br>Live room</p>
+  <p class="rail-next">Next in<br>Approvals<br>Programme<br>Stakeholders<br>Live room</p>
 </aside>
 
 <div class="stage" id="stage">
 
   <header class="status" id="status">
-    <span class="livedot"><i></i>LIVE</span>
+    <a class="st-home" href="#command" data-go="command" data-home title="Home" aria-label="Home"><img src="img/logo.png" alt="CVC Engineers" width="24" height="24"></a>
+    <span class="livedot"><i></i><span>LIVE</span></span>
     <span class="hide-s">Singapore <b id="sgt">--:--:--</b></span>
     <span class="hide-s">Prices checked <b id="chk">--:--</b></span>
     <span class="hide-s">Next check in <b id="nxt">--:--</b></span>
     <span class="status-gap"></span>
-    <button type="button" class="chip" data-go="cost"><em>All in</em><b id="st-total"></b></button>
+    <button type="button" class="chip" data-go="cost"><em id="st-lab">Est. total</em><b id="st-total"></b></button>
     <button type="button" class="chip gold" id="st-open-btn"><em>Open with you</em><b id="st-open"></b></button>
   </header>
   <div class="ticker" aria-hidden="true"><div id="ticker"></div></div>
@@ -47,18 +51,18 @@
 
     <div class="cm-head" id="cm-head">
       <button type="button" class="glass pillbtn cm-back" id="back">‹ Overview</button>
-      <h1>Ready to build<br><span>7C &amp; 7D, together.</span></h1>
-      <div class="cm-big"><b id="h-total"></b><span>working figure, all in, before quotations.<br><button type="button" class="linkbtn" id="h-range" data-go="cost" data-at="cp-range"></button></span></div>
+      <h1>Feasibility study<br><span>7C &amp; 7D fit-out.</span></h1>
+      <div class="cm-big"><b id="h-total"></b><span><span id="h-note"></span><br><button type="button" class="linkbtn" id="h-range" data-go="cost" data-at="cp-range"></button></span></div>
       <div class="cm-stats">
         <div><b id="h-sys"></b><span>systems traced from your drawing</span></div>
-        <div><b id="h-lines"></b><span>priced lines in the cost plan</span></div>
+        <div><b id="h-lines"></b><span>priced lines in the cost estimate</span></div>
         <div><b id="h-auth"></b><span>authorities mapped to the floor</span></div>
         <div><b class="hi" id="h-open"></b><span>answers still open with you</span></div>
       </div>
       <div class="cm-brief" id="brief" aria-live="polite"></div>
       <div class="cm-cta">
         <button type="button" class="btn" id="go-walk">Walk the plant</button>
-        <button type="button" class="btn ghost" data-go="cost">Open the cost plan</button>
+        <button type="button" class="btn ghost" data-go="cost">Open the cost estimate</button>
       </div>
     </div>
 
@@ -91,8 +95,8 @@
     <div class="cp-scroll">
       <div class="cp-top">
         <div class="cp-title">
-          <h2>Cost plan</h2>
-          <p>Pre-tender estimate, set out the way a quantity surveyor builds one. No quotations yet: at tender, our quantity surveyor replaces every line with a measured, competed price.</p>
+          <h2>Cost estimate</h2>
+          <p>Order of cost estimate at feasibility stage, set out by element. It firms up in two steps: authority requirements are cleared first, then the quantity surveyor measures the approved drawings for the pre-tender estimate.</p>
         </div>
         <div class="cp-sum" id="cp-sum"></div>
         <div class="cp-ctl" id="cp-ctl"></div>
@@ -108,7 +112,7 @@
             </div>
             <span class="cp-key"><i class="k-d"></i>Read off a drawing<i class="k-r"></i>Checked against a published rate<i class="k-a"></i>Allowance until you answer<i class="k-c"></i>Only if needed</span>
           </div>
-          <div class="cp-table" id="cp-table" role="table" aria-label="Cost plan"></div>
+          <div class="cp-table" id="cp-table" role="table" aria-label="Cost estimate"></div>
           <div class="cp-foot" id="cp-foot"></div>
         </div>
       </div>
@@ -126,7 +130,7 @@
       <div class="cp-top">
         <div class="cp-title">
           <h2>Market</h2>
-          <p>The official prices behind your cost plan, read live from Singapore's statistics service. <span id="mk-stamp"></span> Red means dearer for you, green means cheaper.</p>
+          <p>The official prices behind your cost estimate, read live from Singapore's statistics service. <span id="mk-stamp"></span> Red means dearer for you, green means cheaper.</p>
         </div>
         <ul class="mk-orders" id="mk-orders"></ul>
       </div>
@@ -157,14 +161,37 @@
     </div>
   </section>
 
+  <!-- ═════════ DELIVERY ═════════ -->
+  <section class="mod cp dv" id="m-delivery" hidden>
+    <div class="cp-scroll">
+      <div class="cp-top">
+        <div class="cp-title">
+          <h2>Delivery</h2>
+          <p>You asked for turnkey: one party who takes the fit-out through to TOP and CSC. There are two ways to buy that. This screen runs both on your own project, in your own figures.</p>
+        </div>
+        <ul class="mk-orders" id="dv-orders"></ul>
+      </div>
+      <section class="panel cp-wide" id="dv-who"></section>
+      <section class="panel cp-wide" id="dv-sign"></section>
+      <section class="panel cp-wide" id="dv-pick"></section>
+      <section class="panel cp-wide" id="dv-risk"></section>
+      <div class="cp-below dv-below">
+        <section class="panel" id="dv-ev"></section>
+        <section class="panel" id="dv-law"></section>
+      </div>
+      <p class="cp-fine">For discussion. This screen compares two ways of buying the works and is not legal advice. Prepared by CVC Engineers Pte Ltd.</p>
+    </div>
+  </section>
+
 </div>
 
-<script src="data/project.js"></script>
+<script src="data/project.js?v=5"></script>
 <script src="data/market.js"></script>
 <script src="assets/vendor/maplibre-gl.js"></script>
-<script src="assets/core.js?v=3"></script>
-<script src="assets/command.js?v=3"></script>
-<script src="assets/cost.js?v=3"></script>
-<script src="assets/market.js?v=3"></script>
+<script src="assets/core.js?v=5"></script>
+<script src="assets/command.js?v=5"></script>
+<script src="assets/cost.js?v=5"></script>
+<script src="assets/market.js?v=5"></script>
+<script src="assets/delivery.js?v=5"></script>
 </body>
 </html>

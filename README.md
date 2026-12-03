@@ -30,3 +30,18 @@ exchange rates and contracts awarded. `data/market.js` is a saved copy used unti
 The panel under the cost summary splits the gap between the low and high case by cause, read live from the line kinds in `data/project.js`: items only needed if a decision goes one way (closed by the decision switches), allowances (closed by the client's answers), and drawn or rate-checked lines (closed by measured quantities and open tender). Each part is scaled so the three add up to the all-in gap.
 
 The chart beside it is the published norm for how an estimate narrows by stage: AACE International Recommended Practice 56R-08, Table 1 (building and general construction), revision of 7 August 2020, with 18R-97 (process industries) quoted in the caption. The figures sit in `STAGES` in `assets/cost.js`.
+
+## Delivery (consultant-led against Design and Build)
+
+Screen `#delivery`, code in `assets/delivery.js`, content in `data/project.js` under `delivery`.
+
+- Who answers to whom: two contract trees and a seven-row facts table, in the project's own figures.
+- What is open when you sign: the same stage chart as the cost estimate, with one mark per route. The stage each route signs at can be changed on the page.
+- Priorities: seven questions rated 1 to 20. The route scores are the averages of five experts in Skitmore and Marsden (1988), Construction Management and Economics 6(1), Table 1. The starting ratings are our working reading of this project and are meant to be moved by the client.
+- Risk ledger: eight events tied to lines in the cost estimate. Who carries each one under each route is our working judgement, not a quoted source.
+- Measured evidence: CII / Pankow 2018, "Revisiting Project Delivery Performance", 212 US building projects. It favours Design and Build on speed and finds unit cost about the same.
+- Law: Building Control Act 1989, sections 7, 8, 9 and 11, read from Singapore Statutes Online on 3 Dec 2026.
+
+Wording rule for the whole page: this is a feasibility-stage order of cost estimate, not a tendered price. It firms up after authority requirements are cleared and the quantity surveyor measures the approved drawings.
+
+The CVC logo is the home button on every screen: it returns to Command at the opening view.

@@ -1,4 +1,4 @@
-/* Cost plan: a pre-tender estimate set out line by line, with the decisions that move it. */
+/* Cost estimate: a pre-tender estimate set out line by line, with the decisions that move it. */
 (function () {
   "use strict";
   var A = window.App, P = A.P, C = P.cost, S = A.S, $ = A.$, $$ = A.$$, esc = A.esc, money = A.money, short = A.short;
@@ -17,13 +17,14 @@
   }
 
   function summary(m) {
-    var w = m.work, base = A.baseline(), saved = base.work.total - w.total, parts = [["Construction, paid to the builder", w.con, "c1"], ["Design and approvals", w.fee, "c2"], ["Project management, " + S.pm + "%", w.pm, "c3"]];
+    var mv = A.moved(), w = m.work, base = A.baseline(), saved = base.work.total - w.total, parts = [["Construction, paid to the builder", w.con, "c1"], ["Design and approvals", w.fee, "c2"], ["Project management, " + S.pm + "%", w.pm, "c3"]];
     if (w.cont) parts.splice(1, 0, ["Your contingency, " + S.cont + "%", w.cont, "c4"]);
     if (w.gst) parts.push(["GST, " + C.gst + "%", w.gst, "c5"]);
     $("#cp-sum").innerHTML =
-      "<div class='sum-total'><em>All in" + (S.gst ? ", with GST" : ", before GST") + "</em><b>" + money(w.total) + "</b>" +
-      "<span>" + money(w.con / C.area) + " per m² of construction over " + num(C.area) + " m². A working figure, not a quotation: at layout stage expect " + short(m.low.total) + " to " + short(m.high.total) + ".</span>" +
-      "<button type='button' class='linkbtn' data-jump='cp-range'>Why the range is this wide ›</button></div>" +
+      "<div class='sum-total'><em>Order of cost estimate, total project cost, " + (S.gst ? "including GST" : "excluding GST") + "</em><b>" + money(w.total) + "</b>" +
+      "<span>" + money(w.con / C.area) + " per m² of construction over " + num(C.area) + " m². A feasibility estimate, not a tendered price, and subject to authority approvals. At layout stage expect " + short(m.low.total) + " to " + short(m.high.total) + ".</span>" +
+      "<button type='button' class='linkbtn' data-jump='cp-range'>Why the range is this wide ›</button>" +
+      (mv.length ? "<p class='sum-note'>You are looking at your own settings: " + mv.join(", ") + ". With everything at its starting position the figure is <b>" + money(A.base0().work.total) + "</b>.<button type='button' class='linkbtn' data-reset>Back to starting figure</button></p>" : "") + "</div>" +
       "<div class='sum-right'><div class='sum-bar'>" + parts.map(function (p) { return "<i class='" + p[2] + "' style='flex:" + p[1] + "'></i>"; }).join("") + "</div>" +
       "<div class='sum-parts'>" + parts.map(function (p) { return "<div><i class='" + p[2] + "'></i><span>" + p[0] + "</span><b>" + money(p[1]) + "</b><em>" + pct(p[1] / w.total) + "</em></div>"; }).join("") +
       (saved > 1 ? "<div class='saved'><i></i><span>Taken off by the decisions you have switched on</span><b>" + money(saved) + "</b><em></em></div>" : "") + "</div></div>";
@@ -41,6 +42,7 @@
     $("#c-gst").onclick = function (e) { var b = e.target.closest("button"); if (b) A.set("gst", b.dataset.g === "1"); };
   }
   function ctlLabels() {
+    $("#c-land").value = S.land; $("#c-cont").value = S.cont;
     $("#v-land").textContent = S.land === 0 ? "lowest" : S.land === 100 ? "highest" : S.land + "% of the way up";
     $("#v-cont").textContent = S.cont ? S.cont + "% of construction" : "none added";
     $$("#c-pm button").forEach(function (b) { b.setAttribute("aria-pressed", +b.dataset.r === S.pm); });
@@ -84,7 +86,7 @@
     C.fees.forEach(function (x) { f += row(esc(x.name) + (x.amount ? " <em class='tagq'>quoted</em>" : " <em class='tagx'>" + esc(x.note) + "</em>"), x.amount ? num(x.amount) : "", x.amount ? num(x.amount) : "", x.amount ? num(x.amount) : ""); });
     f += row("Project management, " + S.pm + "% of construction", num(m.low.pm), num(m.work.pm), num(m.high.pm));
     if (S.gst) { f += row("<b>Total before GST</b>", num(m.low.sub), num(m.work.sub), num(m.high.sub), "strong"); f += row("GST, " + C.gst + "%", num(m.low.gst), num(m.work.gst), num(m.high.gst)); }
-    f += row("<b>All in</b>", money(m.low.total), money(m.work.total), money(m.high.total), "total");
+    f += row("<b>Total project cost</b>", money(m.low.total), money(m.work.total), money(m.high.total), "total");
     $("#cp-foot").innerHTML = f;
   }
 
@@ -99,41 +101,55 @@
     ["Pre-tender", "check", "65 to 100%", -3, -5, 3, 10]
   ];
   function sgn(v) { var r = Math.round(v); return (r > 0 ? "+" : r < 0 ? "−" : "") + Math.abs(r) + "%"; }
-  function funnel(m, lo, hi) {
-    var box = $("#rg-fun"); if (!box) return;
+  /* box: the element to draw in. work: today's working figure. marks: [{ i: stage, lo, hi, cls, top, bot, mid }] */
+  function funnel(box, work, marks) {
+    if (!box) return;
     var W = Math.max(280, Math.round(box.clientWidth || 560)), H = W < 420 ? 250 : 290, L = 40, R = 10, T = 16, B = 46;
+    var hi = Math.max.apply(null, marks.map(function (k) { return k.hi; })), lo = Math.min.apply(null, marks.map(function (k) { return k.lo; }));
     var top = Math.max(60, Math.ceil((hi + 6) / 20) * 20), bot = Math.min(-40, Math.floor((lo - 6) / 20) * 20);
     var cw = (W - L - R) / STAGES.length, x = function (i) { return L + cw * (i + .5); }, y = function (v) { return T + (top - v) / (top - bot) * (H - T - B); };
     var poly = function (a, b) { var p = []; STAGES.forEach(function (s, i) { p.push(x(i).toFixed(1) + "," + y(s[a]).toFixed(1)); }); for (var i = STAGES.length - 1; i >= 0; i--) p.push(x(i).toFixed(1) + "," + y(STAGES[i][b]).toFixed(1)); return p.join(" "); };
-    var s = "<svg viewBox='0 0 " + W + " " + H + "' height='" + H + "' role='img' aria-label='How the typical range of an estimate narrows from layout to tender, with this estimate marked at the layout stage'>";
+    var at = {}; marks.forEach(function (k) { at[k.i] = (at[k.i] || 0) + 1; });
+    var s = "<svg viewBox='0 0 " + W + " " + H + "' height='" + H + "' role='img' aria-label='How the typical range of an estimate narrows from layout to tender'>";
     for (var v = bot; v <= top; v += 20) s += "<line class='g' x1='" + L + "' x2='" + (W - R) + "' y1='" + y(v) + "' y2='" + y(v) + "'/><text class='ax' x='" + (L - 8) + "' y='" + (y(v) + 4) + "' text-anchor='end'>" + (v ? sgn(v) : "0") + "</text>";
     s += "<polygon class='f1' points='" + poly(6, 4) + "'/><polygon class='f2' points='" + poly(5, 3) + "'/>";
     s += "<line class='zero' x1='" + L + "' x2='" + (W - R) + "' y1='" + y(0) + "' y2='" + y(0) + "'/>";
     STAGES.forEach(function (st, i) {
+      var c = "ax" + (at[i] ? " end" : "");
       s += "<line class='g v' x1='" + x(i) + "' x2='" + x(i) + "' y1='" + T + "' y2='" + (H - B) + "'/>" +
-        "<text class='ax" + (i ? "" : " end") + "' x='" + x(i) + "' y='" + (H - B + 17) + "' text-anchor='middle'>" + st[0] + "</text><text class='ax" + (i ? "" : " end") + "' x='" + x(i) + "' y='" + (H - B + 31) + "' text-anchor='middle'>" + st[1] + "</text>";
+        "<text class='" + c + "' x='" + x(i) + "' y='" + (H - B + 17) + "' text-anchor='middle'>" + st[0] + "</text><text class='" + c + "' x='" + x(i) + "' y='" + (H - B + 31) + "' text-anchor='middle'>" + st[1] + "</text>";
     });
-    var x0 = x(0), c = 5;
-    s += "<line class='me' x1='" + x0 + "' x2='" + x0 + "' y1='" + y(hi) + "' y2='" + y(lo) + "'/><line class='me' x1='" + (x0 - c) + "' x2='" + (x0 + c) + "' y1='" + y(hi) + "' y2='" + y(hi) + "'/><line class='me' x1='" + (x0 - c) + "' x2='" + (x0 + c) + "' y1='" + y(lo) + "' y2='" + y(lo) + "'/>" +
-      "<circle class='med' cx='" + x0 + "' cy='" + y(0) + "' r='5'/>" +
-      "<text class='ax end' x='" + (x0 + 10) + "' y='" + (y(hi) + 4) + "'>" + sgn(hi) + " · " + short(m.high.total) + "</text>" +
-      "<text class='ax end' x='" + (x0 + 10) + "' y='" + (y(lo) + 4) + "'>" + sgn(lo) + " · " + short(m.low.total) + "</text>" +
-      "<text class='ax end' x='" + (x0 + 10) + "' y='" + (y(0) - 7) + "'>" + short(m.work.total) + "</text>";
-    s += "<rect class='hit' x='" + L + "' y='" + T + "' width='" + (W - L - R) + "' height='" + (H - T) + "' fill='transparent'/></svg><div class='mk-tip' id='rg-tip' hidden></div>";
-    box.classList.toggle('sm', W < 420); box.innerHTML = s; box._g = { L: L, cw: cw, W: W, work: m.work.total };
+    var seen = {};
+    marks.forEach(function (k) {
+      var pair = at[k.i] > 1, first = !seen[k.i]; seen[k.i] = 1;
+      var xk = x(k.i) + (pair ? (first ? -9 : 9) : 0), left = pair ? first : k.i >= 3, tx = xk + (left ? -10 : 10), an = left ? " text-anchor='end'" : "", c = 5;
+      s += "<line class='wk " + k.cls + "' x1='" + xk + "' x2='" + xk + "' y1='" + y(k.hi) + "' y2='" + y(k.lo) + "'/><line class='wk " + k.cls + "' x1='" + (xk - c) + "' x2='" + (xk + c) + "' y1='" + y(k.hi) + "' y2='" + y(k.hi) + "'/><line class='wk " + k.cls + "' x1='" + (xk - c) + "' x2='" + (xk + c) + "' y1='" + y(k.lo) + "' y2='" + y(k.lo) + "'/>" +
+        "<circle class='wd " + k.cls + "' cx='" + xk + "' cy='" + y(0) + "' r='5'/>" +
+        (k.top ? "<text class='ax end' x='" + tx + "' y='" + (y(k.hi) + 4) + "'" + an + ">" + k.top + "</text>" : "") +
+        (k.bot ? "<text class='ax end' x='" + tx + "' y='" + (y(k.lo) + 4) + "'" + an + ">" + k.bot + "</text>" : "") +
+        (k.mid ? "<text class='ax end' x='" + tx + "' y='" + (y(0) - 7) + "'" + an + ">" + k.mid + "</text>" : "");
+    });
+    s += "<rect class='hit' x='" + L + "' y='" + T + "' width='" + (W - L - R) + "' height='" + (H - T) + "' fill='transparent'/></svg><div class='mk-tip' hidden></div>";
+    box.classList.toggle('sm', W < 420); box.innerHTML = s; box._g = { L: L, cw: cw, W: W, work: work };
   }
-  function funTip(e) {
-    var box = $("#rg-fun"), g = box && box._g, tip = $("#rg-tip"); if (!g || !tip) return;
+  function funTip(box, e) {
+    var g = box && box._g, tip = box && box.querySelector(".mk-tip"); if (!g || !tip) return;
     var r = box.getBoundingClientRect(), i = Math.floor((e.clientX - r.left - g.L) / g.cw);
     if (i < 0 || i >= STAGES.length) { tip.hidden = true; return; }
     var st = STAGES[i];
-    tip.innerHTML = "<span>" + st[0] + " " + st[1] + " · " + st[2] + " of the design done</span>" +
+    tip.innerHTML = "<span>" + st[0] + " " + st[1] + " \u00b7 " + st[2] + " of the design done</span>" +
       "<div>Low side<b>" + sgn(st[3]) + " to " + sgn(st[4]) + "</b></div><div>High side<b>" + sgn(st[5]) + " to " + sgn(st[6]) + "</b></div>" +
       "<small>At its widest, on today's working figure:<br>" + short(g.work * (1 + st[4] / 100)) + " to " + short(g.work * (1 + st[6] / 100)) + "</small>";
     tip.hidden = false;
     var w = tip.offsetWidth, cx = g.L + g.cw * (i + .5);
     tip.style.left = Math.max(0, Math.min(g.W - w, cx + (i < 3 ? 14 : -w - 14))) + "px";
   }
+  function funBind(el) {   /* hover and tap on any funnel inside el */
+    var f = function (e) { var b = e.target.closest(".rg-fun"); if (b) funTip(b, e); };
+    el.addEventListener("pointermove", f); el.addEventListener("pointerdown", f);
+    el.addEventListener("pointerleave", function () { $$(".mk-tip", el).forEach(function (t) { t.hidden = true; }); });
+  }
+  A.STAGES = STAGES; A.sgn = sgn; A.funnel = funnel; A.funBind = funBind;
   function range(m) {
     var g = { D: 0, R: 0, A: 0, C: 0 }, n = { D: 0, R: 0, A: 0, C: 0 }, nC = 0;
     m.secs.forEach(function (s) { s.lines.forEach(function (l) { if (l.kind === "C") nC++; if (l.off) return; g[l.kind] += l.high - l.low; n[l.kind]++; }); });
@@ -154,7 +170,7 @@
     ];
     var segs = [["k-c", g.C], ["k-a", g.A], ["k-d", g.D], ["k-r", g.R]].filter(function (x) { return x[1] > 0; });
     $("#cp-range").innerHTML = "<h3>Why the range is this wide</h3>" +
-      "<p class='sub'><b>" + short(m.work.total) + "</b> is a working figure, not a quotation. With only a layout drawn, the honest answer is a range: <b>" + short(m.low.total) + " to " + short(m.high.total) + "</b>, " + sgn(lo) + " to " + sgn(hi) + ". Each part of that gap has a named way to close.</p>" +
+      "<p class='sub'><b>" + short(m.work.total) + "</b> is an order of cost estimate, not a tendered price. With only a layout drawn, the honest answer is a range: <b>" + short(m.low.total) + " to " + short(m.high.total) + "</b>, " + sgn(lo) + " to " + sgn(hi) + ". Each part of that gap has a named way to close.</p>" +
       "<div class='rg-grid'><div class='rg-gap'>" +
       "<div class='rg-ends'><span>Low <b>" + short(m.low.total) + "</b></span><em><b>" + short(gap) + "</b> between them</em><span>High <b>" + short(m.high.total) + "</b></span></div>" +
       "<div class='rg-bar' aria-hidden='true'>" + segs.map(function (x) { return "<i class='" + x[0] + "' style='flex:" + x[1] + "'></i>"; }).join("") + "</div>" +
@@ -168,7 +184,7 @@
       "<div class='mk-chart rg-fun' id='rg-fun'></div>" +
       "<p class='fine'>Published practice expects a building estimate made from a layout alone to land 20 to 30% below and 30 to 50% above its figure, and a process plant estimate up to 50% below and 100% above. This plan stands at " + sgn(lo) + " and " + sgn(hi) + ". Tap a stage for its typical range. Source: AACE International, Recommended Practices 56R-08 (building and general construction) and 18R-97 (process industries), revisions of 7 August 2020, Table 1. Typical ranges at 80% confidence, not a promise for this project.</p></div></div>" +
       "<p class='fine'>Amounts move with the switches and the slider. Each part carries the project management" + (S.gst ? " and GST" : "") + " that rides on construction, so the three add up to the gap above.</p>";
-    funnel(m, lo, hi);
+    funnel($("#rg-fun"), m.work.total, [{ i: 0, lo: lo, hi: hi, cls: "me", top: sgn(hi) + " · " + short(m.high.total), bot: sgn(lo) + " · " + short(m.low.total), mid: short(m.work.total) }]);
   }
 
   function switches(m) {
@@ -216,9 +232,7 @@
   });
   $("#cp-table").addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && e.target.matches(".tr")) { e.preventDefault(); e.target.click(); } });
   document.getElementById("m-cost").addEventListener("click", function (e) { var j = e.target.closest("[data-jump]"); if (j) jump(j.dataset.jump); });
-  $("#cp-range").addEventListener("pointermove", function (e) { if (e.target.closest("#rg-fun")) funTip(e); });
-  $("#cp-range").addEventListener("pointerdown", function (e) { if (e.target.closest("#rg-fun")) funTip(e); });
-  $("#cp-range").addEventListener("pointerleave", function () { var t = $("#rg-tip"); if (t) t.hidden = true; });
+  funBind($("#cp-range"));
   var rsz; window.addEventListener("resize", function () { clearTimeout(rsz); rsz = setTimeout(function () { if (A.mods.cost.on) range(A.calc()); }, 150); });
   document.getElementById("m-cost").addEventListener("change", function (e) {
     var t = e.target; if (t.dataset.sw) A.flip(t.dataset.sw, t.checked); else if (t.dataset.ask) A.tick(+t.dataset.ask, t.checked);

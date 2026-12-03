@@ -395,3 +395,75 @@ window.PROJECT.market = {
     dem: "Demand for Construction Materials, Monthly (Building and Construction Authority)"
   }
 };
+
+/* ───── Delivery: the two ways to buy this fit-out ─────
+   a = consultant-led (design, open tender, build). b = Design and Build.
+   Every outside figure here was read from its source; see `src` on each block. */
+window.PROJECT.delivery = {
+  names: { a: "Consultant-led", b: "Design and Build" },
+  lines: { a: "We design. Builders compete on the same drawings. We check what gets built.", b: "One contractor designs and builds, for one price." },
+  /* stage at which each route usually signs the builder's price (index into the estimate stages): tender drawings, and concept design */
+  sign: [3, 1],
+
+  /* Seven client priorities and each route's utility factor (scale 10 to 110).
+     Source: Skitmore and Marsden, "Which procurement system? Towards a universal procurement selection technique",
+     Construction Management and Economics 6(1), 1988, Table 1: averages of five experts.
+     a = "competitive traditional", b = "competitive design and build". The questions are paraphrased.
+     start = where we set the rating for this project, with the reason shown to the client. */
+  pick: [
+    { k: "Speed", q: "How much does an early finish matter to you?", a: 26, b: 86, start: 10, why: "Your target date to start production is still open (question 7), so this sits in the middle." },
+    { k: "Certainty", q: "Do you need a firm price and a firm date before you commit to build?", a: 60, b: 94, start: 10, why: "Left in the middle until you tell us." },
+    { k: "Flexibility", q: "How likely are you to change things once work has started on site?", a: 76, b: 48, start: 18, why: "The layout is at revision 0, with 11 answers and 7 decisions still open." },
+    { k: "Quality", q: "How high a standard of design and workmanship do you need?", a: 84, b: 56, start: 16, why: "An aerospace repair plant, audited by your own customers." },
+    { k: "Complexity", q: "How specialised and heavily serviced is the building?", a: 94, b: 50, start: 18, why: "16 systems and 8 authorities on one floor." },
+    { k: "One party responsible", q: "How much do you want a single organisation to carry the whole job and its risk?", a: 48, b: 100, start: 16, why: "You asked for turnkey, through to TOP and CSC." },
+    { k: "Price competition", q: "How important is it to choose the builder by competed price?", a: 104, b: 86, start: 12, why: "About S$2 million of construction to be competed." }
+  ],
+  pickSrc: "Scoring method and route scores: Skitmore and Marsden, Construction Management and Economics, 1988, Table 1 (competitive traditional, and competitive design and build). Each score is the average of five experts on a scale of 10 to 110. The authors' own caution: five experts is a small panel, and they agreed least on quality. The starting ratings are ours; move them.",
+
+  /* What can go wrong on this plant, and who carries it under each route.
+     lines: cost plan lines whose low-to-high gap is the money at stake. kind: every line of that kind. lead: the route this row favours. */
+  risks: [
+    { t: "Your machine data changes the design", ex: "A booth needs more exhaust air than assumed, or a machine draws more power.", lines: ["A1", "A2", "B3", "E1", "H2", "H3"],
+      a: ["You pay", "At rates already competed in the tender, measured by the quantity surveyor."], b: ["You pay", "At a price the contractor proposes after award, with no second bidder."], lead: "a" },
+    { t: "An item turns out to be needed after all", ex: "Supply upgrade, a cast concrete X-ray room, an effluent plant.", kind: "C",
+      a: ["You pay", "Each one is priced as an option in the tender, so its rate is competed before it is needed."], b: ["You or the contractor", "Whoever the brief says. Where the brief is silent, it is a change priced after award."], lead: "a" },
+    { t: "An authority asks for more than was drawn", ex: "SCDF asks for extra protection at the gas store.", lines: ["C2", "I4", "K4"],
+      a: ["You pay", "At tendered rates. Submissions go in before tender, so most of it is known before you sign."], b: ["The contractor", "If the brief says he must satisfy every authority. He prices that unknown into the lump sum whether or not it happens."], lead: "even" },
+    { t: "The design itself is wrong", ex: "Make-up air undersized, or a plinth under-designed.",
+      a: ["The designer", "We put it right under our professional duty. The builder may first claim from you for the delay."], b: ["The contractor", "One party designed it and built it, so there is one party to put it right."], lead: "b" },
+    { t: "A machine does not match the services built for it", ex: "A vendor changes a connection size or a cooling load.", lines: ["B6", "E5", "F2", "H5"],
+      a: ["Shared", "One schedule of connections, agreed with each vendor before tender. Later changes are priced at tendered rates."], b: ["Shared", "The contractor coordinates his own design with your vendors. Later changes are priced by him alone."], lead: "a" },
+    { t: "Poor work gets covered up", ex: "Cable sizes, fire stopping, reinforcement before a pour.",
+      a: ["The builder", "Inspected by a qualified person you appoint, who reports to you."], b: ["The contractor", "Inspected by a qualified person he appoints. That person's legal duties are the same."], lead: "a" },
+    { t: "The builder stops trading part-way", ex: "",
+      a: ["You", "The drawings, the approvals and the design team stay with you. A new builder prices what is left."], b: ["You", "The design team is his. A new contractor has to adopt another firm's design, or redo it."], lead: "a" },
+    { t: "The start on site is late", ex: "",
+      a: ["You", "Design and tender finish before the builder starts, so the start is later by design."], b: ["Shared", "Work can start while design continues. This is the route's measured strength."], lead: "b" }
+  ],
+
+  /* Measured results. Each is worded as far as its source goes. */
+  evidence: [
+    { n: "36", u: "% faster on site", t: "Construction speed of Design and Build against the traditional route, other things held equal." },
+    { n: "0.3", u: "% apart on cost", t: "Cost per unit of floor area. The authors call the two routes comparable." },
+    { n: "3.8", u: "% less cost growth", t: "Design and Build against traditional, from contract price to final cost. The model explains only 22% of the variation between projects." },
+    { n: "1.7", u: "% less time growth", t: "Design and Build against traditional. Here the model explains 21% of the variation." }
+  ],
+  evidenceSrc: "Franz, Molenaar, Leicht and others, Revisiting Project Delivery Performance, Construction Industry Institute and Charles Pankow Foundation, 2018. 212 building projects in the United States, 9% of them light industrial. The authors note that over 20 years the gap has narrowed on cost and widened on speed. We found no measured Singapore comparison that we could check, so none is quoted.",
+
+  /* Building Control Act 1989, version in force on 3 December 2026 (Singapore Statutes Online). */
+  law: [
+    { s: "Section 7", v: "A qualified person must supervise.", t: "All building works are carried out under the supervision of an appropriate qualified person, whichever route you choose." },
+    { s: "Section 8", v: "You appoint, unless the builder has.", t: "The developer appoints the qualified persons who prepare the plans and supervise the works, if the builder has not appointed them." },
+    { s: "Section 11", v: "Otherwise the builder appoints.", t: "Where the developer has appointed none, the builder must. This is how Design and Build works in law." },
+    { s: "Section 9", v: "The duties do not change.", t: "A qualified person appointed under section 8 or section 11 carries the same duty to design to the Act and the regulations." }
+  ],
+  lawSrc: "Building Control Act 1989, as in force on 3 December 2026. Applies to the parts of this fit-out that need building plan approval. Fire safety works come under the Fire Safety Act.",
+
+  /* how the consultant-led route recovers time */
+  speed: [
+    "Submit to JTC and SCDF as soon as the layout is frozen, while detailed design carries on.",
+    "Shortlist builders during design, so the tender goes out the day the drawings are finished.",
+    "Your machines are ordered on your own contracts in parallel, once their connection data has reached us."
+  ]
+};

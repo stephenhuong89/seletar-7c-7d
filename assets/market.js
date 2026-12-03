@@ -1,4 +1,4 @@
-/* Market: the official prices behind the cost plan.
+/* Market: the official prices behind the cost estimate.
    One chart: today's fit-out re-priced through every month since 2000, and the band the past allows for the next three years.
    One board: every series that drives a package, read live. Click any tile to put it on the chart. */
 (function () {
@@ -17,7 +17,7 @@
   function signed(v) { return (v > 0 ? "+" : v < 0 ? "−" : "") + A.short(Math.abs(v)); }
   function quant(r, p) { if (!r.length) return 1; var x = (r.length - 1) * p, a = Math.floor(x), b = Math.ceil(x); return r[a] + (r[b] - r[a]) * (x - a); }
 
-  /* share of the construction figure that rides on each series, from the cost plan as it stands now */
+  /* share of the construction figure that rides on each series, from the cost estimate as it stands now */
   function weights(m) {
     var w = {}, tot = 0;
     m.secs.forEach(function (s) {
@@ -98,8 +98,8 @@
     var chips = steps.map(function (st) { var c = chg(v, st[0]); return c == null ? "" : "<span class='" + dir(c) + "'>" + arrow(c) + " " + Math.abs(c * 100).toFixed(1) + "% <i>" + st[1] + "</i></span>"; }).join("");
     var sub, meta;
     if (v.money) {
-      sub = "Today's " + A.short(v.b.con) + " of construction from the cost plan, priced at each month's official prices for the materials, plant and labour inside it. It follows every switch you flip in the cost plan.";
-      meta = "Built from " + Object.keys(v.b.w).length + " official series, weighted by your cost plan";
+      sub = "Today's " + A.short(v.b.con) + " of construction from the cost estimate, priced at each month's official prices for the materials, plant and labour inside it. It follows every switch you flip in the cost estimate.";
+      meta = "Built from " + Object.keys(v.b.w).length + " official series, weighted by your cost estimate";
     } else {
       sub = v.d.where + (v.d.u === "index" ? ". Official import price index, 2023 = 100." : v.d.g === "labour" ? ". Official index of labour cost per unit of construction work, 2015 = 100, averaged over the last four quarters." : ".");
       meta = "Official series: " + P.market.sources[mk.raw(v.id).set] + (mk.raw(v.id).name !== v.name ? ", “" + mk.raw(v.id).name + "”" : "");
