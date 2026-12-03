@@ -471,6 +471,8 @@ window.PROJECT.delivery = {
 /* Live room: who can post, and worked examples shown before the project starts.
    ago = minutes before now. after = minutes after the post was raised. Examples are illustrations, not a record. */
 window.PROJECT.room = {
+  /* address of the shared database. Empty = preview: posts stay in the browser. The room key is never written in this file. */
+  db: "",
   roles: [
     { id: "client", n: "Employer" },
     { id: "cvc", n: "CVC Engineers" },

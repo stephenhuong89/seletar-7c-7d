@@ -56,3 +56,13 @@ Screen `#room`, code in `assets/room.js`, roles and worked examples in `data/pro
 - An open attention flag turns every screen amber, and an open stop turns every screen red, with a bar across the top, until the flag is acknowledged and closed. The time to acknowledge is recorded.
 - Preview only: posts are kept in the browser (`localStorage`, key `seletar7cd.room.v1`) and shared between windows of the same browser. Nothing is sent anywhere. To make it shared between people, replace the `store` object at the top of `room.js` with one that reads and writes a shared database; the rest of the screen does not change.
 - Worked examples are marked as examples and never raise the alarm.
+
+### Switching the live room to shared
+
+1. Create a Firebase project with a Realtime Database (Singapore region, locked mode).
+2. Paste `tools/firebase-rules.template.json` into the database's Rules tab, replacing `ROOM_KEY` with a long random key. The key is kept only there and in the link given to the parties; it is never written in this repository.
+3. Put the database address in `data/project.js` under `room.db`.
+4. Give each party the link `.../#room=THE_KEY`. Their browser remembers the key and removes it from the address bar. Without the key the page stays in preview.
+
+Posts cannot be deleted or rewritten once made; a flag can be acknowledged and closed once. Times are stamped by the database.
+

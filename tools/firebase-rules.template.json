@@ -1,0 +1,39 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "ROOM_KEY": {
+        ".read": true,
+        "posts": {
+          "$id": {
+            ".write": "newData.exists() && $id.length <= 24",
+            ".validate": "newData.hasChildren(['t', 'role', 'kind', 'text']) && (!data.exists() || (newData.child('t').val() === data.child('t').val() && newData.child('role').val() === data.child('role').val() && newData.child('kind').val() === data.child('kind').val() && newData.child('text').val() === data.child('text').val()))",
+            "t": { ".validate": "newData.isNumber() && (data.exists() || newData.val() === now)" },
+            "role": { ".validate": "newData.isString() && newData.val().matches(/^(client|cvc|arch|qs|mc)$/)" },
+            "kind": { ".validate": "newData.isString() && newData.val().matches(/^(update|question|attention|stop)$/)" },
+            "text": { ".validate": "newData.isString() && newData.val().length >= 3 && newData.val().length <= 400" },
+            "name": { ".validate": "newData.isString() && newData.val().length <= 40" },
+            "zone": { ".validate": "newData.isString() && newData.val().length <= 12" },
+            "ack": {
+              ".validate": "newData.hasChildren(['t', 'role']) && (!data.exists() || newData.child('t').val() === data.child('t').val())",
+              "t": { ".validate": "newData.isNumber() && (data.exists() || newData.val() === now)" },
+              "role": { ".validate": "newData.isString() && newData.val().matches(/^(client|cvc|arch|qs|mc)$/)" },
+              "name": { ".validate": "newData.isString() && newData.val().length <= 40" },
+              "$other": { ".validate": false }
+            },
+            "closed": {
+              ".validate": "newData.hasChildren(['t', 'role']) && (!data.exists() || newData.child('t').val() === data.child('t').val())",
+              "t": { ".validate": "newData.isNumber() && (data.exists() || newData.val() === now)" },
+              "role": { ".validate": "newData.isString() && newData.val().matches(/^(client|cvc|arch|qs|mc)$/)" },
+              "name": { ".validate": "newData.isString() && newData.val().length <= 40" },
+              "note": { ".validate": "newData.isString() && newData.val().length <= 200" },
+              "$other": { ".validate": false }
+            },
+            "$other": { ".validate": false }
+          }
+        }
+      }
+    }
+  }
+}

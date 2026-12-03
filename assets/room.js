@@ -14,7 +14,81 @@
   };
 
   /* ---------- where posts are kept ---------- */
-  var store = (function () {
+  /* The shared room: one Firebase Realtime Database path, read as a live stream and written over its REST interface.
+     It is used only when the database address is set in data/project.js and this browser has been given the room key
+     (a link ending in #room=KEY, which is then taken out of the address bar). Times are stamped by the server. */
+  var RKEY = "seletar7cd.roomkey", roomKey = "";
+  (function () {
+    var m = /^#room[=\/]([A-Za-z0-9_-]{16,64})$/.exec(location.hash || "");
+    try {
+      if (m) { localStorage.setItem(RKEY, m[1]); history.replaceState(null, "", location.pathname + location.search + "#room"); }
+      roomKey = localStorage.getItem(RKEY) || "";
+    } catch (e) { roomKey = m ? m[1] : ""; }
+  })();
+  function sharedStore(base, key) {
+    var url = base.replace(/\/+$/, "") + "/rooms/" + encodeURIComponent(key) + "/posts", cache = {}, subs = [], st = "connecting", es = null, SV = { ".sv": "timestamp" };
+    function ping() { subs.forEach(function (f) { f(); }); }
+    function setPath(parts, v) {
+      var o = cache, i;
+      for (i = 0; i < parts.length - 1; i++) { if (o[parts[i]] == null || typeof o[parts[i]] !== "object") o[parts[i]] = {}; o = o[parts[i]]; }
+      if (v === null) delete o[parts[i]]; else o[parts[i]] = v;
+    }
+    function apply(d, merge) {
+      var parts = String(d.path || "/").split("/").filter(Boolean);
+      if (merge) Object.keys(d.data || {}).forEach(function (k) { setPath(parts.concat(k.split("/").filter(Boolean)), d.data[k]); });
+      else if (!parts.length) cache = d.data && typeof d.data === "object" ? d.data : {};
+      else setPath(parts, d.data);
+    }
+    function listen() {
+      try { es = new EventSource(url + ".json"); } catch (e) { st = "refused"; ping(); return; }
+      es.addEventListener("put", function (e) { try { apply(JSON.parse(e.data), false); } catch (x) {} st = "live"; ping(); });
+      es.addEventListener("patch", function (e) { try { apply(JSON.parse(e.data), true); } catch (x) {} st = "live"; ping(); });
+      es.addEventListener("cancel", function () { st = "refused"; es.close(); ping(); });
+      es.addEventListener("auth_revoked", function () { st = "refused"; es.close(); ping(); });
+      es.onerror = function () { st = es.readyState === 2 ? "refused" : "offline"; ping(); };   /* the browser reconnects by itself unless the address was refused */
+    }
+    function send(method, id, body) {
+      return fetch(url + "/" + encodeURIComponent(id) + ".json", { method: method, body: JSON.stringify(body) })   /* no content-type header, so the browser sends it without a pre-check */
+        .then(function (r) { if (!r.ok) throw new Error(r.status); })
+        .catch(function () { st = "unsent"; ping(); });
+    }
+    function clean(x, note) {
+      if (!x || typeof x !== "object" || !ROLE[x.role]) return null;
+      var o = { t: typeof x.t === "number" ? x.t : Date.now(), role: x.role, name: typeof x.name === "string" ? x.name.slice(0, 40) : "" };
+      if (note) o.note = typeof x.note === "string" ? x.note.slice(0, 200) : "";
+      return o;
+    }
+    listen();
+    return {
+      shared: true,
+      status: function () { return st; },
+      all: function () {
+        var a = [];
+        Object.keys(cache).forEach(function (id) {
+          var p = cache[id]; if (!p || typeof p !== "object" || !KIND[p.kind] || !ROLE[p.role] || typeof p.text !== "string") return;
+          a.push({ id: id, t: typeof p.t === "number" ? p.t : Date.now(), role: p.role, name: typeof p.name === "string" ? p.name.slice(0, 40) : "", kind: p.kind,
+            zone: typeof p.zone === "string" && ZBY[p.zone] ? p.zone : null, text: p.text.slice(0, 400), ack: clean(p.ack), closed: clean(p.closed, true) });
+        });
+        return a;
+      },
+      add: function (p) {
+        var body = { t: SV, role: p.role, kind: p.kind, text: p.text }; if (p.name) body.name = p.name; if (p.zone) body.zone = p.zone;
+        var mine = { t: Date.now(), role: p.role, kind: p.kind, text: p.text, name: p.name, zone: p.zone }; cache[p.id] = mine;
+        send("PUT", p.id, body);
+      },
+      patch: function (id, f) {
+        var body = {}; if (!cache[id]) return;
+        Object.keys(f).forEach(function (k) {
+          var v = f[k], b = { t: SV, role: v.role }; if (v.name) b.name = v.name; if (v.note) b.note = v.note;
+          body[k] = b; cache[id][k] = v;
+        });
+        send("PATCH", id, body);
+      },
+      clear: function () {},
+      onRemote: function (f) { subs.push(f); }
+    };
+  }
+  var store = R.db && roomKey && window.EventSource && window.fetch ? sharedStore(R.db, roomKey) : (function () {
     var bc = null, subs = [];
     try { bc = new BroadcastChannel("seletar7cd.room"); } catch (e) {}
     function read() { try { var a = JSON.parse(localStorage.getItem(KEY) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
@@ -123,8 +197,14 @@
       "<li class='order " + (s.unack.length ? "hot" : "plain") + "'><em>Awaiting acknowledgement</em><b>" + s.unack.length + (s.unack.length === 1 ? " flag" : " flags") + "</b>" +
       (s.live.length + openQ) + " open in all: " + s.live.length + (s.live.length === 1 ? " flag" : " flags") + " and " + openQ + (openQ === 1 ? " question" : " questions") + ". " +
       (med == null ? "No flag has been acknowledged yet, so there is no response time to report." : "Median time to acknowledge so far: <span class='w'>" + durShort(med) + "</span>, over " + acks.length + (acks.length === 1 ? " flag." : " flags.")) + "</li>" +
+      (store.shared ? (function () {
+        var c = store.status(), ok = c === "live";
+        return "<li class='order " + (ok ? "fx" : "hot") + "'><em>Shared room</em><b>" + (ok ? "Connected. Everyone with the room link sees this." : c === "connecting" ? "Connecting to the shared room." : c === "unsent" ? "Your last post was not sent." : c === "refused" ? "This room link is not accepted." : "Connection lost. Trying again.") + "</b>" +
+          (ok ? "A flag raised on any device reaches every open screen within a second or two. Times are stamped by the server, not by each device." : c === "refused" ? "Ask CVC Engineers for the current room link." : "Posts will appear here when the connection is back. Check your network.") + "</li>";
+      })() :
       "<li class='order time'><em>Try it now</em><b>Open this page in a second window, then raise a Stop in one.</b>" +
-      "The other window turns red within a second, on whichever screen it is showing. This is a preview: posts stay in this browser until the shared room is connected at project start.</li>";
+      "The other window turns red within a second, on whichever screen it is showing. This is a preview: posts stay in this browser until the shared room is connected at project start.</li>");
+    var fine = $("#rm-fine"); if (fine) fine.textContent = store.shared ? "Shared room. Posts are stored in a database run by CVC Engineers and are seen by everyone who holds the room link. Prepared by CVC Engineers Pte Ltd." : "Preview. Posts are kept in this browser and are not sent anywhere. Prepared by CVC Engineers Pte Ltd.";
   }
 
   function composeBuild() {
@@ -186,7 +266,7 @@
     var all = posts(), n = { all: all.length, flags: 0, questions: 0, updates: 0 };
     all.forEach(function (p) { if (isFlag(p)) n.flags++; else if (p.kind === "question") n.questions++; else n.updates++; });
     var list = all.filter(function (p) { return (filt === "all" || (filt === "flags" ? isFlag(p) : filt === "questions" ? p.kind === "question" : p.kind === "update")) && (zf == null || (p.zone || "") === zf); });
-    var hasReal = real().length > 0;
+    var hasReal = !store.shared && real().length > 0;
     $("#rm-feed").innerHTML = "<div class='rm-fh'><h3>The room</h3><div class='glass seg rm-seg' role='group' aria-label='Show'>" +
       [["all", "All"], ["flags", "Flags"], ["questions", "Questions"], ["updates", "Updates"]].map(function (f) { return "<button type='button' data-filt='" + f[0] + "' aria-pressed='" + (filt === f[0]) + "'>" + f[1] + " " + n[f[0]] + "</button>"; }).join("") + "</div></div>" +
       (zf != null ? "<p class='rm-zf'>Showing only: <b>" + esc(zname(zf)) + "</b> <button type='button' class='linkbtn inl' data-zf-clear>Show everything</button></p>" : "") +
