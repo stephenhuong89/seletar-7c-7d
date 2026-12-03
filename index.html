@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#05090a">
 <title>Seletar 7C & 7D: project command</title>
 <link rel="stylesheet" href="assets/vendor/maplibre-gl.css">
-<link rel="stylesheet" href="assets/ui.css?v=5">
+<link rel="stylesheet" href="assets/ui.css?v=6">
 </head>
 <body>
 
@@ -69,7 +69,7 @@
     <div class="cm-layers">
       <div class="glass seg" id="layers" role="group" aria-label="Show on the map">
         <button type="button" data-l="systems" aria-pressed="true">Systems</button>
-        <button type="button" data-l="questions" aria-pressed="false">Open questions</button>
+        <button type="button" class="hot" id="lq" data-l="questions" aria-pressed="false">Open questions<b id="lq-n"></b></button>
         <button type="button" data-l="approvals" aria-pressed="false">Approvals</button>
         <button type="button" data-l="cost" aria-pressed="false">Cost</button>
         <button type="button" data-l="routes" aria-pressed="false">What connects</button>
@@ -185,13 +185,13 @@
 
 </div>
 
-<script src="data/project.js?v=5"></script>
+<script src="data/project.js?v=6"></script>
 <script src="data/market.js"></script>
 <script src="assets/vendor/maplibre-gl.js"></script>
-<script src="assets/core.js?v=5"></script>
-<script src="assets/command.js?v=5"></script>
-<script src="assets/cost.js?v=5"></script>
-<script src="assets/market.js?v=5"></script>
-<script src="assets/delivery.js?v=5"></script>
+<script src="assets/core.js?v=6"></script>
+<script src="assets/command.js?v=6"></script>
+<script src="assets/cost.js?v=6"></script>
+<script src="assets/market.js?v=6"></script>
+<script src="assets/delivery.js?v=6"></script>
 </body>
 </html>

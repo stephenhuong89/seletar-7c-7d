@@ -264,7 +264,7 @@
         var v = view(d.id), y = chg(v, 12), s = span10(v), on = cmpOn ? cmp.indexOf(d.id) >= 0 : focus === d.id;
         html += "<button type='button' class='tile' data-tile='" + d.id + "' aria-pressed='" + on + "'>" +
           "<span class='t-n'>" + esc(d.name) + "</span>" + (b.w[d.id] ? "<span class='t-w'>" + (b.w[d.id] * 100 < 1 ? "under 1" : (b.w[d.id] * 100).toFixed(0)) + "% of your cost</span>" : "<span class='t-w'></span>") +
-          "<b class='t-v'>" + mk.fmt(d, v.f[v.lastI]) + "</b><em class='t-c " + dir(y) + "'>" + (y == null ? "" : arrow(y) + " " + Math.abs(y * 100).toFixed(1) + "% in a year") + "</em>" +
+          "<span class='t-row'><b class='t-v'>" + mk.fmt(d, v.f[v.lastI]) + "</b><em class='t-c " + dir(y) + "'>" + (y == null ? "" : arrow(y) + " " + Math.abs(y * 100).toFixed(1) + "% in a year") + "</em></span>" +
           spark(v) + "<span class='t-r' title='Where today sits between the 10-year low and high'><i style='left:" + (s.pos * 100).toFixed(1) + "%'></i></span>" +
           "<small>" + esc(d.where) + "</small><span class='t-u'>" + (d.u === "index" ? "Index" : esc(d.u)) + " · " + mk.label(v.lastI) + "</span></button>";
       });

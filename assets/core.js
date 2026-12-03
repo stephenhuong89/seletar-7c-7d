@@ -99,6 +99,7 @@
     var m = calc();
     $("#st-total").textContent = short(m.work.total); $("#st-lab").textContent = moved().length ? "Your settings" : "Est. total";
     $("#st-open").textContent = openAsks() + " of " + P.asks.length;
+    var lq = $("#lq"); if (lq) { lq.classList.toggle("hot", openAsks() > 0); $("#lq-n").textContent = openAsks() || ""; }
   }
   subs.push(paintStatus);
   var nextAt = 0;
@@ -137,6 +138,8 @@
   }
   function fmtV(d, v) {
     var n = v.toLocaleString("en-SG", { minimumFractionDigits: d.dp || 0, maximumFractionDigits: d.dp || 0 });
+    if (/^S\$ million/.test(d.u) && v >= 1000) return "S$" + (v / 1000).toFixed(1) + " billion";
+    if (/^thousand /.test(d.u) && v >= 1000) return (v / 1000).toFixed(1) + " million " + d.u.replace(/^thousand /, "").replace(/ in 12 months$/, "");
     if (/^S\$ /.test(d.u)) return "S$" + n + (/^S\$ per/.test(d.u) ? "" : d.u.slice(2).replace(/ in 12 months$/, ""));
     if (d.u === "index") return n;
     return n + " " + d.u.replace(/ in 12 months$/, "");
