@@ -198,7 +198,7 @@
     var mv = A.moved();
     $("#h-note").innerHTML = "Order of cost estimate, " + (A.S.gst ? "including" : "excluding") + " GST. Subject to authority approvals and tender." +
       (mv.length ? " <b>Your settings applied. Starting figure " + A.short(A.base0().work.total) + ".</b> <button type='button' class='linkbtn inl' data-reset>Reset</button>" : "");
-    $("#h-range").textContent = "Layout-stage range " + A.short(m.low.total) + " to " + A.short(m.high.total) + ". Why so wide ›";
+    $("#h-range").textContent = "Accuracy range at this stage " + A.short(m.low.total) + " to " + A.short(m.high.total) + ". Why so wide ›";
     $("#h-sys").textContent = P.zones.length; $("#h-lines").textContent = m.nLines;
     $("#h-auth").textContent = Object.keys(P.authorities).length; $("#h-open").textContent = A.openAsks();
   }

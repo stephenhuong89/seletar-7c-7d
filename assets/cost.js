@@ -22,7 +22,7 @@
     if (w.gst) parts.push(["GST, " + C.gst + "%", w.gst, "c5"]);
     $("#cp-sum").innerHTML =
       "<div class='sum-total'><em>Order of cost estimate, total project cost, " + (S.gst ? "including GST" : "excluding GST") + "</em><b>" + money(w.total) + "</b>" +
-      "<span>" + money(w.con / C.area) + " per m² of construction over " + num(C.area) + " m². A feasibility estimate, not a tendered price, and subject to authority approvals. At layout stage expect " + short(m.low.total) + " to " + short(m.high.total) + ".</span>" +
+      "<span>" + money(w.con / C.area) + " per m² of construction over " + num(C.area) + " m². A feasibility estimate, not a tendered price, and subject to authority approvals. At this stage expect " + short(m.low.total) + " to " + short(m.high.total) + ".</span>" +
       "<button type='button' class='linkbtn' data-jump='cp-range'>Why the range is this wide ›</button>" +
       (mv.length ? "<p class='sum-note'>You are looking at your own settings: " + mv.join(", ") + ". With everything at its starting position the figure is <b>" + money(A.base0().work.total) + "</b>.<button type='button' class='linkbtn' data-reset>Back to starting figure</button></p>" : "") + "</div>" +
       "<div class='sum-right'><div class='sum-bar'>" + parts.map(function (p) { return "<i class='" + p[2] + "' style='flex:" + p[1] + "'></i>"; }).join("") + "</div>" +
@@ -94,11 +94,11 @@
      Norm: AACE International Recommended Practice 56R-08, Table 1 (building and general construction), revision of 7 August 2020.
      Each row: stage, share of design done, low side from/to, high side from/to (per cent of the estimate). */
   var STAGES = [
-    ["Layout", "only", "0 to 2%", -20, -30, 30, 50],
+    ["Order of cost", "estimate", "0 to 2%", -20, -30, 30, 50],
     ["Concept", "design", "1 to 15%", -10, -20, 20, 30],
-    ["Design", "developed", "10 to 40%", -5, -15, 10, 20],
-    ["Tender", "drawings", "30 to 75%", -5, -10, 5, 15],
-    ["Pre-tender", "check", "65 to 100%", -3, -5, 3, 10]
+    ["Developed", "design", "10 to 40%", -5, -15, 10, 20],
+    ["Tender", "documents", "30 to 75%", -5, -10, 5, 15],
+    ["Pre-tender", "estimate", "65 to 100%", -3, -5, 3, 10]
   ];
   function sgn(v) { var r = Math.round(v); return (r > 0 ? "+" : r < 0 ? "−" : "") + Math.abs(r) + "%"; }
   /* box: the element to draw in. work: today's working figure. marks: [{ i: stage, lo, hi, cls, top, bot, mid }] */

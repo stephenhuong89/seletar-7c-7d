@@ -400,70 +400,70 @@ window.PROJECT.market = {
    a = consultant-led (design, open tender, build). b = Design and Build.
    Every outside figure here was read from its source; see `src` on each block. */
 window.PROJECT.delivery = {
-  names: { a: "Consultant-led", b: "Design and Build" },
-  lines: { a: "We design. Builders compete on the same drawings. We check what gets built.", b: "One contractor designs and builds, for one price." },
-  /* stage at which each route usually signs the builder's price (index into the estimate stages): tender drawings, and concept design */
+  names: { a: "Traditional", b: "Design and Build" },
+  lines: { a: "Design, tender, build. The Employer's consultants complete the design, contractors tender on the same documents, and the consultants supervise the works.", b: "One contractor designs and builds, for a lump sum." },
+  /* stage at which each route usually awards the building contract (index into the estimate stages): tender documents, and concept design */
   sign: [3, 1],
 
-  /* Seven client priorities and each route's utility factor (scale 10 to 110).
+  /* Seven selection criteria and each route's utility factor (scale 10 to 110).
      Source: Skitmore and Marsden, "Which procurement system? Towards a universal procurement selection technique",
      Construction Management and Economics 6(1), 1988, Table 1: averages of five experts.
      a = "competitive traditional", b = "competitive design and build". The questions are paraphrased.
-     start = where we set the rating for this project, with the reason shown to the client. */
+     start = the initial weight we set for this project, with the reason shown to the client. */
   pick: [
-    { k: "Speed", q: "How much does an early finish matter to you?", a: 26, b: 86, start: 10, why: "Your target date to start production is still open (question 7), so this sits in the middle." },
-    { k: "Certainty", q: "Do you need a firm price and a firm date before you commit to build?", a: 60, b: 94, start: 10, why: "Left in the middle until you tell us." },
-    { k: "Flexibility", q: "How likely are you to change things once work has started on site?", a: 76, b: 48, start: 18, why: "The layout is at revision 0, with 11 answers and 7 decisions still open." },
-    { k: "Quality", q: "How high a standard of design and workmanship do you need?", a: 84, b: 56, start: 16, why: "An aerospace repair plant, audited by your own customers." },
-    { k: "Complexity", q: "How specialised and heavily serviced is the building?", a: 94, b: 50, start: 18, why: "16 systems and 8 authorities on one floor." },
-    { k: "One party responsible", q: "How much do you want a single organisation to carry the whole job and its risk?", a: 48, b: 100, start: 16, why: "You asked for turnkey, through to TOP and CSC." },
-    { k: "Price competition", q: "How important is it to choose the builder by competed price?", a: 104, b: 86, start: 12, why: "About S$2 million of construction to be competed." }
+    { k: "Speed", q: "How important is early completion?", a: 26, b: 86, start: 10, why: "Target production date is outstanding (question 7), so this is held at mid-scale." },
+    { k: "Certainty", q: "Is a firm price and completion date needed before commitment to build?", a: 60, b: 94, start: 10, why: "Held at mid-scale pending the Employer's instruction." },
+    { k: "Flexibility", q: "How likely are variations after work starts on site?", a: 76, b: 48, start: 18, why: "Layout at revision 0, with 11 answers and 7 decisions outstanding." },
+    { k: "Quality level", q: "What standard of design and workmanship is required?", a: 84, b: 56, start: 16, why: "An aerospace repair plant, audited by its own customers." },
+    { k: "Complexity", q: "How technically complex and heavily serviced is the building?", a: 94, b: 50, start: 18, why: "16 systems and 8 authorities on one floor." },
+    { k: "Risk avoidance and responsibility", q: "Is single-point responsibility for design and construction wanted?", a: 48, b: 100, start: 16, why: "Turnkey requested, through to TOP and CSC." },
+    { k: "Price competition", q: "Must the contractor be selected by price competition?", a: 104, b: 86, start: 12, why: "About S$2 million of construction to tender." }
   ],
-  pickSrc: "Scoring method and route scores: Skitmore and Marsden, Construction Management and Economics, 1988, Table 1 (competitive traditional, and competitive design and build). Each score is the average of five experts on a scale of 10 to 110. The authors' own caution: five experts is a small panel, and they agreed least on quality. The starting ratings are ours; move them.",
+  pickSrc: "Method and utility factors: Skitmore and Marsden, Which procurement system? Towards a universal procurement selection technique, Construction Management and Economics 6(1), 1988, Table 1 (competitive traditional; competitive design and build). Each factor is the mean of five experts on a scale of 10 to 110. The authors' own caveat: a small panel, with least agreement on quality. The initial weights are ours, for the Employer to adjust.",
 
-  /* What can go wrong on this plant, and who carries it under each route.
-     lines: cost plan lines whose low-to-high gap is the money at stake. kind: every line of that kind. lead: the route this row favours. */
+  /* Risk events on this plant, and who bears each under each route.
+     lines: cost estimate items whose low-to-high range is the exposure. kind: every item of that kind. lead: the route this row favours. */
   risks: [
-    { t: "Your machine data changes the design", ex: "A booth needs more exhaust air than assumed, or a machine draws more power.", lines: ["A1", "A2", "B3", "E1", "H2", "H3"],
-      a: ["You pay", "At rates already competed in the tender, measured by the quantity surveyor."], b: ["You pay", "At a price the contractor proposes after award, with no second bidder."], lead: "a" },
-    { t: "An item turns out to be needed after all", ex: "Supply upgrade, a cast concrete X-ray room, an effluent plant.", kind: "C",
-      a: ["You pay", "Each one is priced as an option in the tender, so its rate is competed before it is needed."], b: ["You or the contractor", "Whoever the brief says. Where the brief is silent, it is a change priced after award."], lead: "a" },
-    { t: "An authority asks for more than was drawn", ex: "SCDF asks for extra protection at the gas store.", lines: ["C2", "I4", "K4"],
-      a: ["You pay", "At tendered rates. Submissions go in before tender, so most of it is known before you sign."], b: ["The contractor", "If the brief says he must satisfy every authority. He prices that unknown into the lump sum whether or not it happens."], lead: "even" },
-    { t: "The design itself is wrong", ex: "Make-up air undersized, or a plinth under-designed.",
-      a: ["The designer", "We put it right under our professional duty. The builder may first claim from you for the delay."], b: ["The contractor", "One party designed it and built it, so there is one party to put it right."], lead: "b" },
-    { t: "A machine does not match the services built for it", ex: "A vendor changes a connection size or a cooling load.", lines: ["B6", "E5", "F2", "H5"],
-      a: ["Shared", "One schedule of connections, agreed with each vendor before tender. Later changes are priced at tendered rates."], b: ["Shared", "The contractor coordinates his own design with your vendors. Later changes are priced by him alone."], lead: "a" },
-    { t: "Poor work gets covered up", ex: "Cable sizes, fire stopping, reinforcement before a pour.",
-      a: ["The builder", "Inspected by a qualified person you appoint, who reports to you."], b: ["The contractor", "Inspected by a qualified person he appoints. That person's legal duties are the same."], lead: "a" },
-    { t: "The builder stops trading part-way", ex: "",
-      a: ["You", "The drawings, the approvals and the design team stay with you. A new builder prices what is left."], b: ["You", "The design team is his. A new contractor has to adopt another firm's design, or redo it."], lead: "a" },
-    { t: "The start on site is late", ex: "",
-      a: ["You", "Design and tender finish before the builder starts, so the start is later by design."], b: ["Shared", "Work can start while design continues. This is the route's measured strength."], lead: "b" }
+    { t: "Employer's equipment data changes after design freeze", ex: "A booth needs more exhaust air than allowed for, or a machine draws more power.", lines: ["A1", "A2", "B3", "E1", "H2", "H3"],
+      a: ["Employer", "Variation valued at contract rates set in competitive tender, and measured by the quantity surveyor."], b: ["Employer", "Variation priced by the contractor after award, without competition."], lead: "a" },
+    { t: "A provisional item is confirmed as required", ex: "Supply upgrade, a cast concrete X-ray room, an effluent plant.", kind: "C",
+      a: ["Employer", "Priced as an optional item in the tender, so the rate is set in competition before it is instructed."], b: ["Employer or contractor", "As the Employer's Requirements state. Where they are silent, it is a variation priced after award."], lead: "a" },
+    { t: "Authority requirement beyond the tender documents", ex: "SCDF requires additional fire protection at the gas store.", lines: ["C2", "I4", "K4"],
+      a: ["Employer", "Variation at contract rates. Submissions are lodged before tender, so most requirements are known before award."], b: ["Contractor", "Where the Employer's Requirements make him responsible for all authority approvals. He prices that risk into the lump sum whether or not it occurs."], lead: "even" },
+    { t: "Design error or omission", ex: "Make-up air undersized, or a plinth under-designed.",
+      a: ["Consultant", "Rectified under the consultant's professional duty. The contractor may first claim against the Employer for the delay."], b: ["Contractor", "Single-point responsibility: one party designed and built it, and one party rectifies it."], lead: "b" },
+    { t: "Interface between Employer's equipment and building services", ex: "A vendor changes a connection size or a cooling load.", lines: ["B6", "E5", "F2", "H5"],
+      a: ["Shared", "One interface schedule, agreed with each vendor before tender. Later changes are valued at contract rates."], b: ["Shared", "The contractor coordinates his design with the Employer's vendors. Later changes are priced by him alone."], lead: "a" },
+    { t: "Defective work covered up before inspection", ex: "Cable sizes, fire stopping, reinforcement before a pour.",
+      a: ["Contractor", "Site supervision by qualified persons appointed by, and reporting to, the Employer."], b: ["Contractor", "Site supervision by qualified persons appointed by the contractor. Their statutory duties are the same."], lead: "a" },
+    { t: "Contractor insolvency during the works", ex: "",
+      a: ["Employer", "The design, the approvals and the consultant team remain with the Employer. A completion contract is tendered for the balance of the works."], b: ["Employer", "The design team is the contractor's. A replacement contractor must adopt another firm's design, or redesign."], lead: "a" },
+    { t: "Late commencement on site", ex: "",
+      a: ["Employer", "Design and tender are completed before the contractor mobilises, so commencement is later by sequence."], b: ["Shared", "Construction can commence while design continues. This is the route's measured advantage."], lead: "b" }
   ],
 
   /* Measured results. Each is worded as far as its source goes. */
   evidence: [
-    { n: "36", u: "% faster on site", t: "Construction speed of Design and Build against the traditional route, other things held equal." },
-    { n: "0.3", u: "% apart on cost", t: "Cost per unit of floor area. The authors call the two routes comparable." },
-    { n: "3.8", u: "% less cost growth", t: "Design and Build against traditional, from contract price to final cost. The model explains only 22% of the variation between projects." },
-    { n: "1.7", u: "% less time growth", t: "Design and Build against traditional. Here the model explains 21% of the variation." }
+    { n: "36", u: "% faster construction speed", t: "Design and Build against Traditional (design-bid-build), other variables held constant." },
+    { n: "0.3", u: "% lower unit cost", t: "Cost per unit of floor area. The authors call the two routes comparable." },
+    { n: "3.8", u: "% less cost growth", t: "Design and Build against Traditional, from contract sum to final cost. The model explains only 22% of the variation between projects." },
+    { n: "1.7", u: "% less schedule growth", t: "Design and Build against Traditional. Here the model explains 21% of the variation." }
   ],
   evidenceSrc: "Franz, Molenaar, Leicht and others, Revisiting Project Delivery Performance, Construction Industry Institute and Charles Pankow Foundation, 2018. 212 building projects in the United States, 9% of them light industrial. The authors note that over 20 years the gap has narrowed on cost and widened on speed. We found no measured Singapore comparison that we could check, so none is quoted.",
 
   /* Building Control Act 1989, version in force on 3 December 2026 (Singapore Statutes Online). */
   law: [
-    { s: "Section 7", v: "A qualified person must supervise.", t: "All building works are carried out under the supervision of an appropriate qualified person, whichever route you choose." },
-    { s: "Section 8", v: "You appoint, unless the builder has.", t: "The developer appoints the qualified persons who prepare the plans and supervise the works, if the builder has not appointed them." },
-    { s: "Section 11", v: "Otherwise the builder appoints.", t: "Where the developer has appointed none, the builder must. This is how Design and Build works in law." },
+    { s: "Section 7", v: "A qualified person must supervise.", t: "All building works are carried out under the supervision of an appropriate qualified person, under either route." },
+    { s: "Section 8", v: "The developer appoints, unless the builder has.", t: "The developer appoints the qualified persons who prepare the plans and supervise the works, if the builder has not appointed them." },
+    { s: "Section 11", v: "Otherwise the builder appoints.", t: "Where the developer has appointed none, the builder must. This is the statutory basis for Design and Build." },
     { s: "Section 9", v: "The duties do not change.", t: "A qualified person appointed under section 8 or section 11 carries the same duty to design to the Act and the regulations." }
   ],
-  lawSrc: "Building Control Act 1989, as in force on 3 December 2026. Applies to the parts of this fit-out that need building plan approval. Fire safety works come under the Fire Safety Act.",
+  lawSrc: "Building Control Act 1989, as in force on 3 December 2026. The Act's developer is the Employer on this page, and its builder is the contractor. Applies to the parts of this fit-out that need building plan approval. Fire safety works come under the Fire Safety Act.",
 
-  /* how the consultant-led route recovers time */
+  /* how the Traditional route recovers programme */
   speed: [
-    "Submit to JTC and SCDF as soon as the layout is frozen, while detailed design carries on.",
-    "Shortlist builders during design, so the tender goes out the day the drawings are finished.",
-    "Your machines are ordered on your own contracts in parallel, once their connection data has reached us."
+    "Lodge the JTC and SCDF submissions at layout freeze, in parallel with detailed design.",
+    "Prequalify contractors during design, so tender documents issue on design completion.",
+    "Employer-supplied equipment is ordered in parallel on the Employer's own contracts, once connection data is issued to us."
   ]
 };

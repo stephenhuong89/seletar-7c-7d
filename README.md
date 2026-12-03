@@ -31,7 +31,9 @@ The panel under the cost summary splits the gap between the low and high case by
 
 The chart beside it is the published norm for how an estimate narrows by stage: AACE International Recommended Practice 56R-08, Table 1 (building and general construction), revision of 7 August 2020, with 18R-97 (process industries) quoted in the caption. The figures sit in `STAGES` in `assets/cost.js`.
 
-## Delivery (consultant-led against Design and Build)
+## Procurement route (Traditional against Design and Build)
+
+Shown in the rail as "Procurement". Wording is in quantity surveying terms: Employer, contract award, variations, contract rates, Employer's Requirements.
 
 Screen `#delivery`, code in `assets/delivery.js`, content in `data/project.js` under `delivery`.
 

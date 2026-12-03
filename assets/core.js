@@ -230,5 +230,6 @@
   document.addEventListener("DOMContentLoaded", function () {
     paintStatus(); ticker(); poll(); clock(); setInterval(clock, 1000);
     var h = (location.hash || "").slice(1); go(h && document.getElementById("m-" + h) ? h : "command");
+    window.addEventListener("hashchange", function () { var n = (location.hash || "").slice(1); if (n && n !== current && document.getElementById("m-" + n)) go(n); });
   });
 })();
