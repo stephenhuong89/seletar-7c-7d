@@ -59,6 +59,15 @@ Screen `#stake`, code in `assets/stake.js`, parties in `data/project.js` under `
 - Figures shown for each party come from text already in `data/project.js`, with the source marked: your drawing, JTC as-built drawings, measured on the map, the cost estimate, or still a question.
 - Lines of communication: a system with n parties has n × (n − 1) ÷ 2 possible two-party lines. The total is set beside the number of lines if each party speaks to one lead.
 
+## Approvals (every submission, its risk and its weeks)
+
+Screen `#approvals`, code in `assets/approvals.js`, content in `data/project.js` under `approvals`.
+
+- 15 submissions to the 8 bodies, in four steps: landlord first, plans before tender, after contract award, before production.
+- Each one carries its type, who makes it, our risk level (routine, care, caution), our working allowance in weeks, and the weeks one written direction adds. Risk levels and weeks are our working judgement and are meant to be corrected.
+- "What the authority publishes" was read from the authority's own pages on 3 Dec 2026, with the page named. NEA's and PUB's pages could not be read that day, so their processing times are marked "Not confirmed". SCDF and URA publish no processing time for plan approval on the pages read.
+- The weeks before tender are worked out: the landlord's step plus the longest of the plan submissions, once clean and once with a written direction on each caution item. Conditional items are left out until the answers decide them.
+
 ## Live room
 
 Screen `#room`, code in `assets/room.js`, roles and worked examples in `data/project.js` under `room`.

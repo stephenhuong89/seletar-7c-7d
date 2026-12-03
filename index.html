@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#05090a">
 <title>Seletar 7C & 7D: project command</title>
 <link rel="stylesheet" href="assets/vendor/maplibre-gl.css">
-<link rel="stylesheet" href="assets/ui.css?v=16">
+<link rel="stylesheet" href="assets/ui.css?v=17">
 </head>
 <body>
 
@@ -29,11 +29,14 @@
     <button type="button" data-mod="stake">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6" r="2.5"/><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M10.7 8.2L6.3 15.8M13.3 8.2l4.4 7.6M7.5 18h9"/></svg><span>Stakeholders</span>
     </button>
+    <button type="button" data-mod="approvals">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3.5h6v3.2H9z"/><path d="M9 5H5.5v15.5h13V5H15"/><path d="M8.6 13.4l2.4 2.4 4.4-5"/></svg><span>Approvals</span>
+    </button>
     <button type="button" data-mod="room" id="rail-room">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.2"/><path d="M8 8a5.7 5.7 0 000 8M16 8a5.7 5.7 0 010 8M5 5a9.9 9.9 0 000 14M19 5a9.9 9.9 0 010 14"/></svg><i class="rdot clear" id="rail-dot"></i><span>Live room</span>
     </button>
   </nav>
-  <p class="rail-next">Next in<br>Approvals<br>Programme</p>
+  <p class="rail-next">Next in<br>Programme</p>
 </aside>
 
 <div class="stage" id="stage">
@@ -59,7 +62,11 @@
     <div class="cm-head" id="cm-head">
       <button type="button" class="glass pillbtn cm-back" id="back">‹ Overview</button>
       <h1>Feasibility study<br><span>7C &amp; 7D fit-out.</span></h1>
-      <div class="cm-big"><b id="h-total"></b><span><span id="h-note"></span><br><button type="button" class="linkbtn" id="h-range" data-go="cost" data-at="cp-range"></button></span></div>
+      <div class="cm-big">
+        <p class="cm-lab">Preliminary finding: order of cost estimate</p>
+        <b id="h-total"></b>
+        <p class="cm-note"><span id="h-note"></span> <button type="button" class="linkbtn inl" id="h-range" data-go="cost" data-at="cp-range">Basis of the range ›</button></p>
+      </div>
       <div class="cm-stats">
         <div><b id="h-sys"></b><span>systems traced from your drawing</span></div>
         <div><b id="h-lines"></b><span>priced lines in the cost estimate</span></div>
@@ -68,8 +75,8 @@
       </div>
       <div class="cm-brief" id="brief" aria-live="polite"></div>
       <div class="cm-cta">
-        <button type="button" class="btn" id="go-walk">Walk the plant</button>
-        <button type="button" class="btn ghost" data-go="cost">Open the cost estimate</button>
+        <button type="button" class="btn" data-go="cost">Open the completed QS cost study</button>
+        <button type="button" class="btn ghost" id="go-walk">Walk the plant</button>
       </div>
     </div>
 
@@ -212,6 +219,25 @@
     </div>
   </section>
 
+  <!-- ═════════ APPROVALS: every submission, how likely it is to come back, and what that does to the weeks ═════════ -->
+  <section class="mod cp ap" id="m-approvals" hidden>
+    <div class="cp-scroll">
+      <div class="cp-top">
+        <div class="cp-title">
+          <h2>Approvals</h2>
+          <p>Every submission this fit-out needs, in the order it falls: who it goes to, who makes it, how likely it is to come back, and what that does to the weeks before the tender can open.</p>
+        </div>
+        <ul class="mk-orders" id="ap-orders" aria-live="polite"></ul>
+      </div>
+      <div class="ap-auth" id="ap-auth"></div>
+      <div class="sk-two">
+        <section class="panel" id="ap-list"></section>
+        <section class="panel" id="ap-detail" aria-live="polite"></section>
+      </div>
+      <p class="cp-fine">Risk levels and weeks are our working judgement from your layout, revision 0, and will be fixed in the programme. What each authority publishes was read from its own pages on 3 December 2026; where a page could not be read, the line says so. Subject to each authority's requirements at the time of submission. Prepared by CVC Engineers Pte Ltd.</p>
+    </div>
+  </section>
+
   <!-- ═════════ LIVE ROOM: everyone posts here, and a flag changes every screen ═════════ -->
   <section class="mod cp rm" id="m-room" hidden>
     <div class="cp-scroll">
@@ -235,15 +261,16 @@
 
 </div>
 
-<script src="data/project.js?v=16"></script>
+<script src="data/project.js?v=17"></script>
 <script src="data/market.js"></script>
 <script src="assets/vendor/maplibre-gl.js"></script>
-<script src="assets/core.js?v=16"></script>
-<script src="assets/command.js?v=16"></script>
-<script src="assets/cost.js?v=16"></script>
-<script src="assets/market.js?v=16"></script>
-<script src="assets/delivery.js?v=16"></script>
-<script src="assets/stake.js?v=16"></script>
-<script src="assets/room.js?v=16"></script>
+<script src="assets/core.js?v=17"></script>
+<script src="assets/command.js?v=17"></script>
+<script src="assets/cost.js?v=17"></script>
+<script src="assets/market.js?v=17"></script>
+<script src="assets/delivery.js?v=17"></script>
+<script src="assets/stake.js?v=17"></script>
+<script src="assets/approvals.js?v=17"></script>
+<script src="assets/room.js?v=17"></script>
 </body>
 </html>

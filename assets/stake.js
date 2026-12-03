@@ -127,7 +127,8 @@
         stats([[pm.n, "of " + Z.length + " systems, lit on the plan"], [short(pm.cost), "of the construction estimate sits in them"], [pm.ready + " of " + pm.n, "agreements ready to close"]]) +
         fitOf(o, M) +
         (p.g === "emp" && mine.length ? "<h4>Answers we expect them to hold</h4>" + askList(mine, M) : "<h4>" + (p.g === "emp" ? "Their systems wait on" : "They wait on these answers from you") + "</h4>" + askList(waits, M)) +
-        "<h4>Keeping in step</h4><p class='sk-keep'>" + esc(p.keep) + "</p>";
+        "<h4>Keeping in step</h4><p class='sk-keep'>" + esc(p.keep) + "</p>" +
+        (p.g === "auth" ? "<button type='button' class='linkbtn' data-appr='" + p.id + "'>See what goes to " + esc(p.n) + " ›</button>" : "");
     } else {
       var z = ZBY[sel.id], zm = M.zones[z.id];
       h = "<p class='sk-k'>System " + z.n + " of " + Z.length + " · " + esc(P.cats[z.cat].name) + " · " + esc(z.unit) + "</p><h3>" + esc(z.name) + "</h3><p class='sub'>" + esc(z.what) + "</p>" +
@@ -177,6 +178,7 @@
     var t = e.target, j = t.closest("[data-jump]");
     if (j) { var el = document.getElementById(j.dataset.jump); if (el) el.scrollIntoView({ block: "start", behavior: "smooth" }); return; }
     var mp = t.closest("[data-map]"); if (mp) { A.go("command", { zone: mp.dataset.map }); return; }
+    var ap = t.closest("[data-appr]"); if (ap) { A.go("approvals", { auth: ap.dataset.appr }); return; }
     var p = t.closest("[data-party]"); if (p) { pick("p", p.dataset.party); return; }
     var z = t.closest("[data-zone]"); if (z) { pick("z", z.dataset.zone); return; }
     var c = t.closest("td.pt"); if (c) pick("p", c.parentNode.dataset.p);

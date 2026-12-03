@@ -580,3 +580,171 @@ window.PROJECT.stake = {
       need: "One complete set of documents to price and build from.", keep: "Appointed by open tender on one set of documents. Reports in the Live room." }
   ]
 };
+
+/* Approvals: every submission this fit-out needs, in the order it falls.
+   st   = stage (1 to 4, see stages).        type = kind of submission.       who = who makes it.
+   risk = our working judgement of how likely it is to come back with a written direction or be rejected: easy, care or caution.
+   wk   = our working allowance in weeks, preparation and one reply included. wd = weeks one written direction adds. Both are ours, not the authority's.
+   pub  = what the authority itself publishes: [figure, what it is, source]. Read on 3 December 2026. Where a page could not be read, it says so.
+   asks = the Employer's answers it waits on.  zones = systems it covers (empty = the whole plant).  cond = only needed if ... */
+window.PROJECT.approvals = {
+  checked: "3 December 2026",
+  stages: [
+    { n: "Landlord first", s: "JTC's consent comes before the plans go to anyone else" },
+    { n: "Plans to the authorities, before tender", s: "Side by side, by the qualified persons" },
+    { n: "After contract award", s: "Needs the builder's name" },
+    { n: "Before production starts", s: "Licences, registrations and the fire safety certificate" }
+  ],
+  levels: {
+    easy: { n: "Routine", s: "A standard filing. Seldom comes back." },
+    care: { n: "Care", s: "Comes back if the information behind it is thin." },
+    caution: { n: "Caution", s: "Something on your drawing invites a written direction." }
+  },
+  about: {
+    JTC: "Decides what may stand on its land and in its yards.",
+    URA: "Floor area, setbacks and the green buffer.",
+    BCA: "Structural safety of the works.",
+    SCDF: "Escape, fire protection and flammable gases.",
+    NEA: "Air emissions, chemicals, radiation, cooling towers.",
+    PUB: "What goes into the sewer and the drains.",
+    MOM: "The factory, pressure vessels and cranes.",
+    EMA: "The licence to run the installation."
+  },
+  items: [
+    { id: "jtc", a: "JTC", st: 1, n: "Plan consent", type: "Landowner's consent", risk: "caution", wk: 4, wd: 3,
+      what: "JTC is the landowner. Its consent to the plans comes before they go to the other authorities. It answers with consent or a written direction.",
+      who: "The qualified person, with your authorisation as the tenant.",
+      why: "Three positions on your drawing stand outside the factory floor: the argon tank and gas store on car park lots in the side yard, the FPI line on the 7C lorry park, and the cooling tower in the rear strip.",
+      lower: "We consult JTC on those three positions before the design is drawn, and submit with the floor area statement and colour-coded scope its checklist asks for.",
+      pub: [["10 working days", "JTC aims to give its decision once the submission is complete", "JTC, Guide to apply for plan consent, updated 16 Nov 2026"],
+            ["1 to 2 days", "an incomplete submission may be rejected", "JTC, same guide"]],
+      asks: [8], zones: ["argon", "cyl", "rear", "wjc", "fpi"] },
+
+    { id: "ura", a: "URA", st: 2, n: "Planning permission", type: "Plan submission", risk: "caution", wk: 6, wd: 4,
+      what: "Planning permission for additions and alterations that are not on URA's exempt list. It covers what stands on the land outside the building.",
+      who: "The qualified person, after JTC's consent.",
+      why: "The cooling tower, pumps and compressors are drawn inside the 5 m rear setback and the 3 m green buffer. Any roofed structure outside also adds floor area.",
+      lower: "Keep the works inside to what URA exempts. Settle the rear strip with JTC first, and avoid new roofed floor area outside.",
+      pub: [["Exempt", "internal partitioning within tenanted areas, air-conditioning works, and plinths up to 1,000 mm high that meet setback and green buffer rules", "URA, works exempt from planning permission, updated 26 Nov 2026"],
+            ["Not on the exempt list", "cooling towers, gas stores and structures on car park lots", "URA, same page"],
+            ["Not published", "a processing time for this type of application, on the pages we read", ""]],
+      asks: [1, 8], zones: ["rear"] },
+
+    { id: "bcap", a: "BCA", st: 2, n: "Structural plan approval", type: "Plan submission", risk: "care", wk: 4, wd: 2,
+      what: "Approval of the structural plans for works that are not insignificant building works: plinths, pits and openings that load or cut the existing slab.",
+      who: "A professional engineer in civil or structural engineering, as qualified person.",
+      why: "Three systems load the existing slab, and the structural as-built drawings are not in hand. Without them the slab's capacity is assumed, and an assumed capacity is what comes back.",
+      lower: "Structural as-built drawings and machine weights first. Plinths are then designed to what the slab is known to carry.",
+      pub: [["7 working days", "structural plan approval, where no accredited checker's certificate is needed", "BCA, Structural plans and permit approvals, updated 20 Aug 2026"],
+            ["Longer", "for complex cases, and where earlier submissions drew written directions", "BCA, same page"]],
+      asks: [1, 10], zones: ["furnace", "vtl", "vlm"] },
+
+    { id: "scdf", a: "SCDF", st: 2, n: "Fire safety plan approval", type: "Plan submission", risk: "caution", wk: 6, wd: 3,
+      what: "Approval of the fire safety plans for the new rooms, booths and gas store, and for the changes to fire protection that go with them.",
+      who: "The qualified person. Any waiver is applied for first.",
+      why: "Eight systems are involved, with hydrogen and acetylene behind a 2-hour fire wall. The gas and chemical quantities that set the fire limits have not been given.",
+      lower: "Quantities settled with you before the plans are drawn. Where a rule cannot be met, the waiver goes in before the plans, as SCDF requires.",
+      pub: [["Qualified person", "plans must be prepared and submitted by one", "SCDF, Plans submission process, updated 8 Oct 2026"],
+            ["Before the plans", "any waiver is applied for before the formal plan submission, at S$160 an item", "SCDF, Waiver application, updated 3 Aug 2026"],
+            ["Not published", "a processing time, on SCDF's own pages", ""]],
+      asks: [4, 5, 9], zones: ["argon", "cyl", "spray", "weld", "fpi", "cmm", "vlm", "chem"] },
+
+    { id: "neap", a: "NEA", st: 2, n: "Pollution control clearance", type: "Plan submission", risk: "care", wk: 6, wd: 3,
+      what: "NEA's clearance of the plans for pollution control: dust collectors and exhaust stacks from thermal spray and blasting, the chemical stores, and process waste water.",
+      who: "The qualified person.",
+      why: "The dust, fume and effluent figures come from the machine data sheets and the chemical list. Neither has been given, and assumed figures are what NEA queries.",
+      lower: "Emission and effluent figures taken from each vendor's data sheet. Exhaust stacks placed away from the neighbouring units.",
+      pub: [["Not confirmed", "a processing time. NEA's pages could not be read on 3 Dec 2026, so this is to be confirmed with NEA", ""]],
+      asks: [1, 5], zones: ["spray", "blast", "fpi", "chem"] },
+
+    { id: "pub", a: "PUB", st: 2, n: "Trade effluent approval", type: "Written approval", risk: "care", wk: 6, wd: 3,
+      cond: "Only if waterjet or FPI water goes to the sewer. If a licensed waste collector takes it away, there is nothing to discharge.",
+      what: "PUB's written approval to discharge process water into the public sewer.",
+      who: "You, as the occupier, with our effluent figures.",
+      why: "The volume and content of the waste water are not known yet, so the route is not decided.",
+      lower: "Decide the route early: collect and remove, or treat and discharge. The first needs no approval. The second needs effluent figures from the machine vendors.",
+      pub: [["Not confirmed", "a processing time. PUB's pages could not be read on 3 Dec 2026, so this is to be confirmed with PUB", ""]],
+      asks: [5, 6], zones: ["wjc", "wj", "fpi"] },
+
+    { id: "bcaw", a: "BCA", st: 3, n: "Permit to carry out structural works", type: "Permit", risk: "easy", wk: 2, wd: 1,
+      what: "The permit that lets the structural works start. It names the builder, so it follows the contract award.",
+      who: "You, the qualified person and the builder, jointly.",
+      why: "It follows an approved plan. It is held up only if the builder's particulars are late.",
+      lower: "The tender documents ask the builder for his particulars with his tender, so the permit is applied for in the week of award.",
+      pub: [["7 working days", "permit to carry out structural works", "BCA, Structural plans and permit approvals, updated 20 Aug 2026"],
+            ["Jointly", "applied for by the developer, the qualified person and the builder", "BCA, same page"]],
+      asks: [], zones: ["furnace", "vtl", "vlm"] },
+
+    { id: "pfm", a: "SCDF", st: 4, n: "Flammable materials storage licence", type: "Licence", risk: "caution", wk: 5, wd: 3,
+      what: "The licence to store flammable gases and liquids above the exempt quantities. The hydrogen and acetylene cylinders are why it is on this list.",
+      who: "You, as the occupier. The qualified person prepares the plans.",
+      why: "Whether the licence is needed, and for how much, turns on the number of cylinders. That number has not been given.",
+      lower: "Cylinder numbers fixed before the store is designed, so the store, the plans and the licence all carry the same quantity.",
+      pub: [["19 working days", "for an outcome, where the submission and the site inspection are in order", "SCDF, P&FM storage licence, updated 7 Oct 2026"],
+            ["10 kg", "the total of mixed gases up to which storage is exempt", "SCDF, same page"]],
+      asks: [4], zones: ["cyl", "chem"] },
+
+    { id: "xray", a: "NEA", st: 4, n: "Radiation licence for the X-ray machine", type: "Licence", risk: "caution", wk: 8, wd: 4,
+      what: "The licence to keep and use an industrial X-ray machine, under the Radiation Protection Act. It is assessed on the room, so the room and its shielding are designed before the walls are built.",
+      who: "You, as the owner of the machine, with our room drawings.",
+      why: "The X-ray room is not on the drawing. A room added late is the usual cause of shielding built twice.",
+      lower: "The room's position fixed now, and the shielding designed with the machine vendor's radiation figures.",
+      pub: [["Not confirmed", "a processing time. NEA's pages could not be read on 3 Dec 2026, so this is to be confirmed with NEA", ""]],
+      asks: [3], zones: ["insp"] },
+
+    { id: "hs", a: "NEA", st: 4, n: "Hazardous substances licence", type: "Licence", risk: "care", wk: 6, wd: 2,
+      cond: "Only if the chemicals in your answer to question 5 are on NEA's hazardous substances list.",
+      what: "A licence or permit to store and use chemicals on NEA's hazardous substances list.",
+      who: "You, as the occupier.",
+      why: "It depends on a chemical list we do not have yet.",
+      lower: "The chemical list, with quantities, checked against NEA's list as soon as you give it.",
+      pub: [["Not confirmed", "a processing time. NEA's pages could not be read on 3 Dec 2026, so this is to be confirmed with NEA", ""]],
+      asks: [5], zones: ["fpi", "blast", "chem"] },
+
+    { id: "fsc", a: "SCDF", st: 4, n: "Fire safety certificate", type: "Completion certificate", risk: "care", wk: 3, wd: 2,
+      what: "A registered inspector inspects the finished fire safety works and certifies them. The qualified person then applies for the certificate, which is needed before the units are used.",
+      who: "The qualified person, after the registered inspector's certificate.",
+      why: "It is refused when the finished work differs from the approved plans.",
+      lower: "Any change on site is cleared with the qualified person before it is built, and the registered inspector walks the site before the final inspection.",
+      pub: [["3 working days", "SCDF responds to an application", "SCDF, Fire Safety Certificate and Temporary Fire Permit, updated 24 Aug 2024"],
+            ["Very minor", "the only outstanding items a temporary fire permit allows", "SCDF, same page"]],
+      asks: [], zones: ["argon", "cyl", "spray", "weld", "fpi", "cmm", "vlm", "chem"] },
+
+    { id: "ema", a: "EMA", st: 4, n: "Electrical installation licence and turn-on", type: "Licence", risk: "easy", wk: 3, wd: 1,
+      what: "The licence to operate the electrical installation, applied for by the licensed electrical worker, followed by turn-on of the new distribution.",
+      who: "A licensed electrical engineer, appointed by you.",
+      why: "Both units keep their existing 1,000 kVA supplies and the new distribution comes off spare ways. It changes only if the machine loads exceed those supplies.",
+      lower: "Machine loads added up from the data sheets before design, so a supply upgrade is known early or ruled out.",
+      pub: [["Above 45 kVA", "a non-domestic installation needs an electrical installation licence", "EMA, Handbook for application of electrical installation licence"],
+            ["2 to 3 working days", "EMA processes a complete application", "EMA, same handbook"],
+            ["No limit", "of approved load for a licensed electrical engineer, the grade a 1,000 kVA supply needs", "EMA, same handbook"]],
+      asks: [1], zones: ["furnace", "vtl", "pwr"] },
+
+    { id: "pv", a: "MOM", st: 4, n: "Pressure vessels and crane", type: "Registration", risk: "easy", wk: 2, wd: 1,
+      what: "Registration of the pressure vessels (the liquid argon tank and the air receivers) and of any overhead crane, each through an Authorised Examiner.",
+      who: "The owner of each item. The gas supplier normally registers its own tank.",
+      why: "A standard filing by the examiner. It waits only on knowing whether there is a crane, and where.",
+      lower: "Tank, air receiver and crane data collected from the suppliers before installation is planned.",
+      pub: [["Authorised Examiner", "tests the vessel and registers it for the owner", "MOM, Register a pressure vessel, updated 23 Jun 2026"],
+            ["Every 2 years", "examination of an air receiver", "MOM, Regular inspections, updated 10 Mar 2026"],
+            ["Authorised Examiner", "registers lifting equipment, including an overhead crane", "MOM, Register lifting equipment, updated 30 Apr 2025"]],
+      asks: [3], zones: ["argon", "rear", "insp"] },
+
+    { id: "ct", a: "NEA", st: 4, n: "Cooling tower registration", type: "Registration", risk: "easy", wk: 1, wd: 0,
+      what: "Registration of the cooling tower with NEA before it runs. Water testing and cleaning to NEA's code follow for as long as it operates.",
+      who: "You, as the owner or occupier, online.",
+      why: "An online registration.",
+      lower: "Registered in the week the tower is commissioned, with the water treatment contract already in place.",
+      pub: [["An offence", "to operate an unregistered cooling tower", "NEA, Aerosol-generating systems"],
+            ["S$100", "a system from 1 Apr 2026, for the life of the system", "NEA circular, 26 Jan 2026"]],
+      asks: [], zones: ["rear"] },
+
+    { id: "fac", a: "MOM", st: 4, n: "Factory notification", type: "Notification", risk: "easy", wk: 1, wd: 0,
+      what: "Notification or registration of the two units as a factory under the Workplace Safety and Health Act, before work starts in them.",
+      who: "You, as the occupier.",
+      why: "A standard filing you have made before for your other plants.",
+      lower: "Filed with the layout that was approved, so the record matches the fire and building plans.",
+      pub: [["Notify or register", "a workplace defined as a factory under the Workplace Safety and Health Act", "MOM, What is a factory, updated 11 Aug 2026"]],
+      asks: [], zones: [] }
+  ]
+};
