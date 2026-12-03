@@ -327,3 +327,71 @@ window.PROJECT = {
     ]
   }
 };
+
+/* ───── Market: which official price series drive this fit-out, and how much of each package rides on each ─────
+   Every series is published by the Singapore Department of Statistics through data.gov.sg and is read live.
+   The split of each package (mix) is our working judgement until the quantity surveyor measures the drawings. */
+window.PROJECT.market = {
+  horizon: 36,          /* months the trajectory runs ahead */
+  lookback: 240,        /* months of history the trajectory band is drawn from */
+  groups: [
+    { id: "struct", name: "Structure and builder's work" },
+    { id: "elec", name: "Electrical" },
+    { id: "mech", name: "Mechanical and process" },
+    { id: "labour", name: "Labour" },
+    { id: "fx", name: "Currencies, for machines you buy overseas" },
+    { id: "heat", name: "How busy builders are" }
+  ],
+  /* u: unit, dp: decimals, tick: runs in the ticker, roll: shown as a running 12-month total, q: published quarterly, avg: averaged over that many quarters */
+  drivers: [
+    { id: "rmc", g: "struct", name: "Ready mixed concrete", u: "S$ per m³", dp: 1, tick: 1, where: "Machine foundations, tank plinth, fire wall footing" },
+    { id: "reb", g: "struct", name: "Steel bars", u: "S$ per tonne", dp: 0, tick: 1, where: "Reinforcement in every foundation and plinth" },
+    { id: "strl", g: "struct", name: "Fabricated steelwork", u: "index", dp: 1, where: "Platforms, pipe supports, crane runway, gas store frame" },
+    { id: "cem", g: "struct", name: "Cement", u: "S$ per tonne", dp: 1, where: "Screeds, bunds and making good" },
+    { id: "gra", g: "struct", name: "Granite", u: "S$ per tonne", dp: 1, where: "Hardcore under new slabs" },
+    { id: "snd", g: "struct", name: "Concreting sand", u: "S$ per tonne", dp: 1, where: "Screeds and site-mixed concrete" },
+    { id: "cu", g: "elec", name: "Copper", u: "index", dp: 1, tick: 1, where: "Inside every cable and busbar" },
+    { id: "cable", g: "elec", name: "Cables and wiring", u: "index", dp: 1, tick: 1, where: "Feeds from the switchrooms to each machine" },
+    { id: "swg", g: "elec", name: "Switchgear", u: "index", dp: 1, tick: 1, where: "Switchboards, breakers and isolators" },
+    { id: "trf", g: "elec", name: "Transformers and power units", u: "index", dp: 1, where: "Machine transformers, and the supply if it is upgraded" },
+    { id: "light", g: "elec", name: "Light fittings", u: "index", dp: 1, where: "Task and inspection lighting" },
+    { id: "hvac", g: "mech", name: "Cooling and heating plant", u: "index", dp: 1, tick: 1, where: "Air-conditioning units and the cooling tower" },
+    { id: "fan", g: "mech", name: "Compressors, fans and filters", u: "index", dp: 1, tick: 1, where: "Compressed air plant, exhaust fans, dust collectors, scrubber" },
+    { id: "pump", g: "mech", name: "Pumps", u: "index", dp: 1, where: "Cooling water, waterjet recirculation, effluent" },
+    { id: "pipe", g: "mech", name: "Steel pipes and fittings", u: "index", dp: 1, tick: 1, where: "Gas lines, compressed air, sprinklers, cooling water" },
+    { id: "valve", g: "mech", name: "Valves", u: "index", dp: 1, where: "Every gas, air and water line" },
+    { id: "al", g: "mech", name: "Aluminium", u: "index", dp: 1, where: "Compressed air ring main and ducting" },
+    { id: "inst", g: "mech", name: "Instruments and controls", u: "index", dp: 1, where: "Gas detection, monitoring and controls" },
+    { id: "ulc", g: "labour", name: "Construction labour", u: "index", dp: 1, q: 1, avg: 4, tick: 1, where: "Installation, supervision and the builder's site team" },
+    { id: "usd", g: "fx", name: "US dollar", u: "S$ per US$", dp: 4, tick: 1, where: "Machines and plant priced in US dollars" },
+    { id: "eur", g: "fx", name: "Euro", u: "S$ per €", dp: 4, where: "Machines and plant priced in euros" },
+    { id: "jpy", g: "fx", name: "Japanese yen", u: "S$ per 100 yen", dp: 4, where: "Machines and plant priced in yen" },
+    { id: "cny", g: "fx", name: "Chinese yuan", u: "S$ per yuan", dp: 4, where: "Fabricated items and plant from China" },
+    { id: "ind", g: "heat", name: "Private industrial contracts awarded", u: "S$ million in 12 months", dp: 0, roll: 12, where: "When this is high, builders who do factory work are busy and price less keenly" },
+    { id: "all", g: "heat", name: "All building contracts awarded", u: "S$ million in 12 months", dp: 0, roll: 12, where: "The whole market's workload, public and private" },
+    { id: "drmc", g: "heat", name: "Ready mixed concrete poured", u: "thousand m³ in 12 months", dp: 0, roll: 12, where: "How much is actually being built right now" }
+  ],
+  /* share of each cost package that follows each series. Each row adds up to 1. */
+  mix: {
+    A: { cable: .22, swg: .20, cu: .08, light: .08, trf: .02, ulc: .40 },
+    B: { hvac: .35, fan: .10, pipe: .08, cu: .05, inst: .05, ulc: .37 },
+    C: { rmc: .22, reb: .12, strl: .14, cem: .03, gra: .02, snd: .02, ulc: .45 },
+    D: { rmc: .25, reb: .10, strl: .15, inst: .10, ulc: .40 },
+    E: { fan: .30, pipe: .15, strl: .10, inst: .05, ulc: .40 },
+    F: { fan: .45, pipe: .15, valve: .05, al: .05, ulc: .30 },
+    G: { ulc: 1 },
+    H: { hvac: .25, pump: .20, pipe: .15, valve: .08, ulc: .32 },
+    I: { pipe: .25, valve: .15, inst: .15, strl: .05, rmc: .05, ulc: .35 },
+    J: { pipe: .25, pump: .15, valve: .10, ulc: .50 },
+    K: { pipe: .30, valve: .10, inst: .10, ulc: .50 },
+    L: { strl: .45, swg: .15, ulc: .40 }
+  },
+  sources: {
+    mat: "Construction Material Market Prices, Monthly (Building and Construction Authority)",
+    ipi: "Import Price Index by commodity group, 2023 = 100, Monthly (Department of Statistics)",
+    fx: "Exchange Rates, average for period, Monthly (Monetary Authority of Singapore)",
+    ulc: "Unit Labour Cost Index of construction, 2015 = 100, Quarterly (Department of Statistics)",
+    con: "Contracts Awarded by sector and development type, Monthly (Building and Construction Authority)",
+    dem: "Demand for Construction Materials, Monthly (Building and Construction Authority)"
+  }
+};

@@ -20,8 +20,11 @@
     <button type="button" data-mod="cost">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Cost plan</span>
     </button>
+    <button type="button" data-mod="market">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5-6 4 3 5-8 4 5"/><path d="M3 21h18"/></svg><span>Market</span>
+    </button>
   </nav>
-  <p class="rail-next">Next in<br>Market<br>Delivery<br>Approvals<br>Programme<br>Stakeholders<br>Live room</p>
+  <p class="rail-next">Next in<br>Delivery<br>Approvals<br>Programme<br>Stakeholders<br>Live room</p>
 </aside>
 
 <div class="stage" id="stage">
@@ -72,8 +75,6 @@
 
     <div class="cm-views">
       <div class="glass seg" id="views" role="group" aria-label="View">
-        <button type="button" data-v="sky">Sky</button>
-        <button type="button" data-v="estate">Estate</button>
         <button type="button" data-v="site" aria-pressed="true">Site</button>
         <button type="button" data-v="plan">Your drawing</button>
         <button type="button" data-v="walk">Inside</button>
@@ -118,13 +119,51 @@
     </div>
   </section>
 
+  <!-- ═════════ MARKET ═════════ -->
+  <section class="mod cp mk" id="m-market" hidden>
+    <div class="cp-scroll">
+      <div class="cp-top">
+        <div class="cp-title">
+          <h2>Market</h2>
+          <p>The official prices behind your cost plan, read live from Singapore's statistics service. <span id="mk-stamp"></span> Red means dearer for you, green means cheaper.</p>
+        </div>
+        <ul class="mk-orders" id="mk-orders"></ul>
+      </div>
+      <div class="mk-grid">
+        <section class="panel mk-focus" id="mk-focus">
+          <div class="mk-head" id="mk-head"></div>
+          <div class="mk-tools">
+            <div class="glass seg" id="mk-range" role="group" aria-label="Period">
+              <button type="button" data-r="12">1 year</button>
+              <button type="button" data-r="36">3 years</button>
+              <button type="button" data-r="60">5 years</button>
+              <button type="button" data-r="120">10 years</button>
+              <button type="button" data-r="0">Since 2000</button>
+            </div>
+            <button type="button" class="glass pillbtn" id="mk-fan" aria-pressed="true">Next 3 years</button>
+            <button type="button" class="glass pillbtn" id="mk-cmp" aria-pressed="false">Compare</button>
+            <button type="button" class="glass pillbtn" id="mk-home" hidden>‹ Back to your fit-out</button>
+          </div>
+          <div class="mk-legend" id="mk-legend"></div>
+          <div class="mk-chart" id="mk-chart"></div>
+          <div class="mk-award" id="mk-award"></div>
+        </section>
+        <section class="panel" id="mk-side"></section>
+      </div>
+      <div class="mk-board" id="mk-board"></div>
+      <details class="mk-method" id="mk-method"></details>
+      <p class="cp-fine">Figures are budget estimates for discussion and are not an offer. Past price movement does not tell you what prices will do next. Prepared by CVC Engineers Pte Ltd.</p>
+    </div>
+  </section>
+
 </div>
 
 <script src="data/project.js"></script>
-<script src="data/materials.js"></script>
+<script src="data/market.js"></script>
 <script src="assets/vendor/maplibre-gl.js"></script>
 <script src="assets/core.js"></script>
 <script src="assets/command.js"></script>
 <script src="assets/cost.js"></script>
+<script src="assets/market.js"></script>
 </body>
 </html>
