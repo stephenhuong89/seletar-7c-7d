@@ -26,8 +26,11 @@
     } catch (e) { roomKey = m ? m[1] : ""; }
   })();
   function sharedStore(base, key) {
-    var url = base.replace(/\/+$/, "") + "/rooms/" + encodeURIComponent(key) + "/posts", cache = {}, subs = [], st = "connecting", es = null, SV = { ".sv": "timestamp" };
+    var url = base.replace(/\/+$/, "") + "/rooms/" + encodeURIComponent(key) + "/posts", cache = {}, subs = [], st = "connecting", es = null, SV = { ".sv": "timestamp" }, off = 0;
     function ping() { subs.forEach(function (f) { f(); }); }
+    /* a device clock can be minutes out. Every write carries a fresh server time, so the newest one seen in a live event tells this device how far out it is. */
+    function newest(x) { var m = 0; if (x && typeof x === "object") Object.keys(x).forEach(function (k) { var v = x[k]; m = Math.max(m, k === "t" && typeof v === "number" ? v : newest(v)); }); return m; }
+    function sync(x) { var t = newest(x); if (t) off = t - Date.now(); }
     function setPath(parts, v) {
       var o = cache, i;
       for (i = 0; i < parts.length - 1; i++) { if (o[parts[i]] == null || typeof o[parts[i]] !== "object") o[parts[i]] = {}; o = o[parts[i]]; }
@@ -41,15 +44,19 @@
     }
     function listen() {
       try { es = new EventSource(url + ".json"); } catch (e) { st = "refused"; ping(); return; }
-      es.addEventListener("put", function (e) { try { apply(JSON.parse(e.data), false); } catch (x) {} st = "live"; ping(); });
-      es.addEventListener("patch", function (e) { try { apply(JSON.parse(e.data), true); } catch (x) {} st = "live"; ping(); });
+      es.addEventListener("put", function (e) { try { var d = JSON.parse(e.data); apply(d, false); if (d.path && d.path !== "/") sync(d.data); } catch (x) {} st = "live"; ping(); });
+      es.addEventListener("patch", function (e) { try { var d = JSON.parse(e.data); apply(d, true); sync(d.data); } catch (x) {} st = "live"; ping(); });
       es.addEventListener("cancel", function () { st = "refused"; es.close(); ping(); });
       es.addEventListener("auth_revoked", function () { st = "refused"; es.close(); ping(); });
       es.onerror = function () { st = es.readyState === 2 ? "refused" : "offline"; ping(); };   /* the browser reconnects by itself unless the address was refused */
     }
     function send(method, id, body) {
       return fetch(url + "/" + encodeURIComponent(id) + ".json", { method: method, body: JSON.stringify(body) })   /* no content-type header, so the browser sends it without a pre-check */
-        .then(function (r) { if (!r.ok) throw new Error(r.status); })
+        .then(function (r) {
+          if (r.ok) return r.json().then(sync, function () {});
+          if (method === "PATCH" && (r.status === 401 || r.status === 403)) return;   /* someone else acknowledged or closed it first: theirs stands, and the stream brings it */
+          throw new Error(r.status);
+        })
         .catch(function () { st = "unsent"; ping(); });
     }
     function clean(x, note) {
@@ -62,6 +69,7 @@
     return {
       shared: true,
       status: function () { return st; },
+      now: function () { return Date.now() + off; },
       all: function () {
         var a = [];
         Object.keys(cache).forEach(function (id) {
@@ -123,7 +131,8 @@
 
   /* ---------- helpers ---------- */
   function real() { return store.all(); }
-  function posts() { return (me.ex ? EX : []).concat(real()).sort(function (a, b) { return b.t - a.t; }); }
+  function exHide() { return !!store.shared && real().length > 0; }   /* once a shared room has a real post, the worked examples step aside */
+  function posts() { return (me.ex && !exHide() ? EX : []).concat(real()).sort(function (a, b) { return b.t - a.t; }); }
   function isFlag(p) { return p.kind === "stop" || p.kind === "attention"; }
   function live() { return real().filter(function (p) { return isFlag(p) && !p.closed; }); }
   function state() {
@@ -147,7 +156,8 @@
   }
   function who(x) { return esc(ROLE[x.role] || x.role) + (x.name ? " (" + esc(x.name) + ")" : ""); }
   function zname(id) { return id && ZBY[id] ? ZBY[id].name : "Whole project"; }
-  function since(t) { return "<span data-since='" + t + "'>" + dur(Date.now() - t) + "</span>"; }
+  function clock() { return store.now ? store.now() : Date.now(); }
+  function since(t) { return "<span data-since='" + t + "'>" + dur(clock() - t) + "</span>"; }
   function median(a) { if (!a.length) return null; a = a.slice().sort(function (x, y) { return x - y; }); var h = a.length >> 1; return a.length % 2 ? a[h] : (a[h - 1] + a[h]) / 2; }
 
   /* ---------- the alarm: every screen, not just this one ---------- */
@@ -203,7 +213,7 @@
           (ok ? "A flag raised on any device reaches every open screen within a second or two. Times are stamped by the server, not by each device." : c === "refused" ? "Ask CVC Engineers for the current room link." : "Posts will appear here when the connection is back. Check your network.") + "</li>";
       })() :
       "<li class='order time'><em>Try it now</em><b>Open this page in a second window, then raise a Stop in one.</b>" +
-      "The other window turns red within a second, on whichever screen it is showing. This is a preview: posts stay in this browser until the shared room is connected at project start.</li>");
+      "The other window turns red within a second, on whichever screen it is showing. This is a preview: posts stay in this browser. The shared room opens with the room link from CVC Engineers.</li>");
     var fine = $("#rm-fine"); if (fine) fine.textContent = store.shared ? "Shared room. Posts are stored in a database run by CVC Engineers and are seen by everyone who holds the room link. Prepared by CVC Engineers Pte Ltd." : "Preview. Posts are kept in this browser and are not sent anywhere. Prepared by CVC Engineers Pte Ltd.";
   }
 
@@ -271,9 +281,9 @@
       [["all", "All"], ["flags", "Flags"], ["questions", "Questions"], ["updates", "Updates"]].map(function (f) { return "<button type='button' data-filt='" + f[0] + "' aria-pressed='" + (filt === f[0]) + "'>" + f[1] + " " + n[f[0]] + "</button>"; }).join("") + "</div></div>" +
       (zf != null ? "<p class='rm-zf'>Showing only: <b>" + esc(zname(zf)) + "</b> <button type='button' class='linkbtn inl' data-zf-clear>Show everything</button></p>" : "") +
       (list.length ? "<ul class='rm-list'>" + list.map(postHtml).join("") + "</ul>" : "<p class='rm-empty'>Nothing here yet. Post the first one above.</p>") +
-      "<div class='rm-foot'><label><input type='checkbox' id='rm-ex'" + (me.ex ? " checked" : "") + "> Show the worked examples</label>" +
+      (exHide() ? "" : "<div class='rm-foot'><label><input type='checkbox' id='rm-ex'" + (me.ex ? " checked" : "") + "> Show the worked examples</label>" +
       (hasReal ? "<button type='button' class='linkbtn inl' id='rm-clear'>" + (clearArm ? "Tap again to clear every test post" : "Clear test posts") + "</button>" : "") + "</div>" +
-      "<p class='fine'>Examples show how a post runs from raised to closed. They are illustrations, not a record, and they never raise the alarm.</p>";
+      "<p class='fine'>Examples show how a post runs from raised to closed. They are illustrations, not a record, and they never raise the alarm.</p>");
   }
 
   function board(s) {
@@ -299,7 +309,7 @@
     if (!built) composeBuild();
     composePaint(); top(s); feed(); board(s);
   }
-  function tick() { var now = Date.now(); $$("[data-since]").forEach(function (el) { el.textContent = dur(now - el.dataset.since); }); }
+  function tick() { var now = clock(); $$("[data-since]").forEach(function (el) { el.textContent = dur(now - el.dataset.since); }); }
 
   /* ---------- actions ---------- */
   function ack(id) { store.patch(id, { ack: { t: Date.now(), role: me.role, name: me.name } }); paint(); }

@@ -54,15 +54,15 @@ Screen `#room`, code in `assets/room.js`, roles and worked examples in `data/pro
 
 - Anyone on the project posts an update, a question, an attention flag or a stop, tagged to one of the 16 systems.
 - An open attention flag turns every screen amber, and an open stop turns every screen red, with a bar across the top, until the flag is acknowledged and closed. The time to acknowledge is recorded.
-- Preview only: posts are kept in the browser (`localStorage`, key `seletar7cd.room.v1`) and shared between windows of the same browser. Nothing is sent anywhere. To make it shared between people, replace the `store` object at the top of `room.js` with one that reads and writes a shared database; the rest of the screen does not change.
+- Two modes. Without the room link the page is a preview: posts are kept in the browser (`localStorage`, key `seletar7cd.room.v1`), shared between windows of the same browser, and nothing is sent anywhere. With the room link the page joins the shared room, where every device sees the same posts.
 - Worked examples are marked as examples and never raise the alarm.
 
-### Switching the live room to shared
+### The shared room (connected 3 Dec 2026)
 
-1. Create a Firebase project with a Realtime Database (Singapore region, locked mode).
-2. Paste `tools/firebase-rules.template.json` into the database's Rules tab, replacing `ROOM_KEY` with a long random key. The key is kept only there and in the link given to the parties; it is never written in this repository.
-3. Put the database address in `data/project.js` under `room.db`.
-4. Give each party the link `.../#room=THE_KEY`. Their browser remembers the key and removes it from the address bar. Without the key the page stays in preview.
-
-Posts cannot be deleted or rewritten once made; a flag can be acknowledged and closed once. Times are stamped by the database.
-
+- Database: Firebase Realtime Database, project `seletar-7c-7d`, Singapore region, on the free plan. Its address is in `data/project.js` under `room.db`.
+- Access rules: `tools/firebase-rules.template.json`, published in the database's Rules tab with `ROOM_KEY` replaced by a long random key. The key is kept only there and in the room link; it is never written in this repository.
+- Room link: `.../#room=THE_KEY`. The browser remembers the key and removes it from the address bar. Without the key the page stays in preview and cannot read or write the room.
+- Posts cannot be deleted or rewritten once made, and a flag can be acknowledged and closed once (the first one stands). Times are stamped by the database, and each device corrects its own clock from them.
+- Once the room holds a real post, the worked examples step aside.
+- To start a fresh room (new project stage, or the link has gone to the wrong person): change the key in the Rules tab and give out the new link. The old link stops working at once. To empty a room, delete `/rooms` in the database's Data tab.
+- Anyone holding the room link can post as any role. Locking each role to a person needs sign-in, which is not built.
