@@ -48,6 +48,19 @@ Wording rule for the whole page: this is a feasibility-stage order of cost estim
 
 The CVC logo is the home button on every screen: it returns to Command at the opening view.
 
+## Stakeholders (who has a say on what, counted)
+
+Screen `#stake`, code in `assets/stake.js`, parties in `data/project.js` under `stake`.
+
+- A point is one party with a say on one system. The grid is 22 parties against the 16 systems: 143 points at the start.
+- A point is ready when every open question on that system has been ticked. Ticking an answer here or on any other screen moves every count.
+- Each party is found by a rule, not listed by hand: by category of system, by the authority named in the approvals, or by the design lead. Change the systems and the grid follows.
+- The Employer's five functions, and which function holds each answer, are our reading of a repair station. The Employer corrects it in `stake.parties` and `stake.owner`.
+- Figures shown for each party come from text already in `data/project.js`, with the source marked: your drawing, JTC as-built drawings, measured on the map, the cost estimate, or still a question.
+- Lines of communication: a system with n parties has n × (n − 1) ÷ 2 possible two-party lines. The total is set beside the number of lines if each party speaks to one lead.
+
+The status bar shows "Updated ... ago with Claude". It reads the time of the last change from the public repository named in `meta.repo`, and says "with Claude" only when that change was co-authored by Claude.
+
 ## Live room
 
 Screen `#room`, code in `assets/room.js`, roles and worked examples in `data/project.js` under `room`.

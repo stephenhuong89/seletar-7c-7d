@@ -6,7 +6,7 @@
    at 1724 x 1559), so every shape sits exactly on what the client drew.
    ========================================================================== */
 window.PROJECT = {
-  meta: { name: "Seletar Aerospace Link 7C & 7D", updated: "3 December 2026", status: "Draft for discussion" },
+  meta: { name: "Seletar Aerospace Link 7C & 7D", updated: "3 December 2026", status: "Draft for discussion", repo: "stephenhuong89/seletar-7c-7d" },
 
   /* ---- how the drawing sits on the earth ----
      p0 = front-left outside corner of 7D on the drawing, and where that corner is on the map.
@@ -488,5 +488,95 @@ window.PROJECT.room = {
       ack: { after: 9, role: "cvc" }, closed: { after: 1320, role: "cvc", note: "Duct route revised and the drawing reissued." } },
     { ago: 4400, role: "client", kind: "stop", zone: "insp", text: "Hold the slab pour at the X-ray room. The shielding requirement is under review with the vendor.",
       ack: { after: 4, role: "cvc" }, closed: { after: 1500, role: "cvc", note: "Shielding confirmed by the vendor. Pour released." } }
+  ]
+};
+
+/* Stakeholders: who has a say on what, counted.
+   A "point" is one party with a say on one system. How each party's systems are found:
+     cat: [...]     every system in those categories          auth: "X"     every system whose approvals name that authority
+     authAny: [...] any of those authorities                  lead: "word"  every system whose design lead names that word
+     zones: [...]   listed by hand                            all: true     every system
+   rule = the same thing in words, shown to the reader. need = what we take the party to need.
+   fit = their numbers as we read them: [figure, what it is, source]. Source: D = your drawing, J = JTC as-built drawings,
+         M = measured on the map, E = the cost estimate, Q = still a question (with its number).
+   keep = how the team would keep in step with them.
+   The Employer's five functions are our reading of a repair station. The Employer corrects it. */
+window.PROJECT.stake = {
+  groups: [
+    { id: "emp", n: "The Employer", s: "Your side, by function, as we read it" },
+    { id: "auth", n: "Landlord and authorities", s: "Each clears part of the works" },
+    { id: "sup", n: "Suppliers", s: "On your own contracts" },
+    { id: "team", n: "Design team", s: "One practice, by the discipline that leads each system" },
+    { id: "build", n: "Tender and construction", s: "Every system is priced and built" }
+  ],
+  /* column headings where the full name is too long to stand upright */
+  short: { rear: "Cooling tower and pumps", spray: "Thermal spray", blast: "Cleaning and blasting", weld: "Weld bays", wjc: "Waterjet containment" },
+  /* which function on the Employer's side we expect to hold each answer */
+  owner: { 1: "prod", 2: "prod", 3: "qual", 4: "she", 5: "she", 6: "fac", 7: "prod", 8: "fac", 9: "fac", 10: "fac", 11: "fin" },
+  parties: [
+    { id: "prod", g: "emp", n: "Production", cat: ["process"], rule: "Every production system on the floor.",
+      need: "A start date for production that holds.",
+      fit: [["18", "machine positions counted on the layout", "D"], ["7", "production systems across the two units", "D"], ["95 m", "to your existing plant at No. 7", "M"], ["Not given", "target date to start production", "Q7"]],
+      keep: "One connection schedule per machine, agreed with you before the design is frozen." },
+    { id: "qual", g: "emp", n: "Quality", zones: ["fpi", "cmm", "insp", "furnace", "spray", "weld"], rule: "The inspection systems, and the three processes judged by their result: heat treatment, thermal spray and welding.",
+      need: "Rooms that hold their conditions, so results stand at audit.",
+      fit: [["4.1 × 8.7 m", "CMM room, held at a steady temperature and humidity", "D"], ["2", "inspection booths in a dark room on the FPI line", "D"], ["Not drawn", "X-ray room, which needs shielding and a licence", "Q3"]],
+      keep: "Room conditions for each inspection and process room written into the brief, and signed by you before tender." },
+    { id: "she", g: "emp", n: "Safety and environment", authAny: ["SCDF", "MOM", "NEA"], rule: "Every system that needs SCDF, MOM or NEA.",
+      need: "Every hazard declared, with its quantity.",
+      fit: [["4", "cylinder gases: hydrogen, acetylene, nitrogen and oxygen", "D"], ["6,000 L", "liquid argon, 12,140 kg when full", "D"], ["26.1 m", "cylinder store behind a 2-hour fire wall", "D"], ["Not given", "cylinder numbers and chemical quantities", "Q4"]],
+      keep: "One register of gases and chemicals with quantities, kept by us and checked by you. The fire and pollution limits are set on those quantities." },
+    { id: "fac", g: "emp", n: "Facilities", cat: ["gas", "water", "power"], rule: "The utilities: gases, cooling and water, and power.",
+      need: "Supplies that are enough, and a building the landlord accepts.",
+      fit: [["2 × 1,000 kVA", "one supply to each unit", "J"], ["1,600 A", "incomer per unit, with spare ways of 200, 200, 400 and 800 A", "J"], ["159 m²", "7C lorry park, rated 15 kN/m², where the FPI line is drawn", "J"], ["Not given", "as-built drawings for structure, air-conditioning, fire protection and plumbing", "Q9"]],
+      keep: "As-built drawings checked on site before design. Shutdowns and connections to the live supply planned with you." },
+    { id: "fin", g: "emp", n: "Finance", all: true, rule: "Every system carries cost.",
+      need: "A figure that narrows on a known path.", fit: "finance",
+      keep: "A cost report at each estimate stage. Every variation valued before it is instructed." },
+
+    { id: "JTC", g: "auth", n: "JTC", auth: "JTC",
+      fit: [["3", "positions on your drawing that need the landlord's agreement first", "D"]],
+      keep: "Consulted first, before design: the side yard, the 7C lorry park and the rear strip." },
+    { id: "SCDF", g: "auth", n: "SCDF", auth: "SCDF",
+      fit: [["2-hour", "fire wall at the cylinder store, 26.1 m long", "D"]],
+      keep: "Gas and chemical quantities settled with you before the fire safety plans are lodged." },
+    { id: "BCA", g: "auth", n: "BCA", auth: "BCA",
+      fit: [["3", "systems that need a floor slab check", "D"]],
+      keep: "Structural as-built drawings in hand before any plinth or opening is designed." },
+    { id: "URA", g: "auth", n: "URA", auth: "URA",
+      fit: [["5 m + 3 m", "rear setback and green buffer, with plant drawn inside the strip", "D"]],
+      keep: "The rear strip checked before anything is designed there." },
+    { id: "NEA", g: "auth", n: "NEA", auth: "NEA",
+      fit: [["Cooling tower", "to be registered", "D"], ["X-ray room", "to be licensed, once it is drawn", "Q3"]],
+      keep: "Dust, fume and effluent figures taken from the machine data sheets, not assumed." },
+    { id: "PUB", g: "auth", n: "PUB", auth: "PUB",
+      fit: [["Not given", "expected volume of waste water", "Q6"]],
+      keep: "Trade effluent approval sought only if the waterjet or FPI water goes to the sewer." },
+    { id: "MOM", g: "auth", n: "MOM", auth: "MOM",
+      fit: [["6,000 L", "argon tank to register, normally by the gas supplier", "D"], ["Not drawn", "overhead crane", "Q3"]],
+      keep: "Tank, air tank and crane data collected from the suppliers before installation is planned." },
+    { id: "EMA", g: "auth", n: "EMA", auth: "EMA",
+      fit: [["2 × 1,000 kVA", "existing supplies, with new distribution from the spare ways", "J"]],
+      keep: "Machine loads balanced across the two supplies before design. Turn-on by a licensed electrical worker." },
+
+    { id: "vend", g: "sup", n: "Machine vendors", cat: ["process", "inspect"], rule: "Every production and inspection system.",
+      need: "To know what the building gives each machine: power, water, air and exhaust.",
+      fit: [["18", "machine positions, each needing a data sheet", "Q1"], ["Not given", "which machines are new, and what each vendor supplies with them", "Q2"]],
+      keep: "One connection schedule, agreed with each vendor before tender." },
+    { id: "spec", g: "sup", n: "Gas and effluent suppliers", lead: "supplier|specialist", rule: "The argon tank, the cylinder store and the waterjet containment.",
+      need: "A plinth, a store and a pit designed to their equipment.",
+      fit: [["12,140 kg", "full weight of the argon tank on its plinth", "D"]],
+      keep: "Their equipment data in hand before the plinth and the store are designed." },
+
+    { id: "str", g: "team", n: "Structure", lead: "structural", keep: "One practice. Disciplines review each other's drawings before every submission." },
+    { id: "mech", g: "team", n: "Mechanical", lead: "mechanical", keep: "One practice. Disciplines review each other's drawings before every submission." },
+    { id: "elec", g: "team", n: "Electrical", lead: "electrical", keep: "One practice. Disciplines review each other's drawings before every submission." },
+    { id: "arch", g: "team", n: "Architecture", lead: "architect", keep: "One practice. Disciplines review each other's drawings before every submission." },
+    { id: "fire", g: "team", n: "Fire safety", lead: "fire safety", keep: "One practice. Disciplines review each other's drawings before every submission." },
+
+    { id: "qs", g: "build", n: "Quantity surveyor", all: true, rule: "Every system is measured and priced.",
+      need: "Approved drawings to measure.", keep: "Measures the approved drawings, runs the open tender, and values every variation." },
+    { id: "mc", g: "build", n: "Main contractor", all: true, rule: "Every system is built.",
+      need: "One complete set of documents to price and build from.", keep: "Appointed by open tender on one set of documents. Reports in the Live room." }
   ]
 };

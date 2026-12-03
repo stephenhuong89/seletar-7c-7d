@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#05090a">
 <title>Seletar 7C & 7D: project command</title>
 <link rel="stylesheet" href="assets/vendor/maplibre-gl.css">
-<link rel="stylesheet" href="assets/ui.css?v=11">
+<link rel="stylesheet" href="assets/ui.css?v=12">
 </head>
 <body>
 
@@ -26,11 +26,14 @@
     <button type="button" data-mod="delivery">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-7"/><path d="M12 14c0-4-6-3-6-9"/><path d="M12 14c0-4 6-3 6-9"/><path d="M3.5 7.5L6 5l2.5 2.5M15.5 7.5L18 5l2.5 2.5"/></svg><span>Procurement</span>
     </button>
+    <button type="button" data-mod="stake">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6" r="2.5"/><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M10.7 8.2L6.3 15.8M13.3 8.2l4.4 7.6M7.5 18h9"/></svg><span>Stakeholders</span>
+    </button>
     <button type="button" data-mod="room" id="rail-room">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.2"/><path d="M8 8a5.7 5.7 0 000 8M16 8a5.7 5.7 0 010 8M5 5a9.9 9.9 0 000 14M19 5a9.9 9.9 0 010 14"/></svg><i class="rdot clear" id="rail-dot"></i><span>Live room</span>
     </button>
   </nav>
-  <p class="rail-next">Next in<br>Approvals<br>Programme<br>Stakeholders</p>
+  <p class="rail-next">Next in<br>Approvals<br>Programme</p>
 </aside>
 
 <div class="stage" id="stage">
@@ -41,6 +44,7 @@
     <span class="hide-s">Singapore <b id="sgt">--:--:--</b></span>
     <span class="hide-s">Prices checked <b id="chk">--:--</b></span>
     <span class="hide-s">Next check in <b id="nxt">--:--</b></span>
+    <span class="hide-s st-upd" id="st-upd" hidden>Updated <b id="st-upd-t"></b><span id="st-upd-w"></span></span>
     <span class="status-gap"></span>
     <button type="button" class="chip" data-go="cost"><em id="st-lab">Est. total</em><b id="st-total"></b></button>
     <button type="button" class="chip gold" id="st-open-btn"><em>Open with you</em><b id="st-open"></b></button>
@@ -187,6 +191,28 @@
     </div>
   </section>
 
+  <!-- ═════════ STAKEHOLDERS: every party with a say, counted against the systems ═════════ -->
+  <section class="mod cp sk" id="m-stake" hidden>
+    <div class="cp-scroll">
+      <div class="cp-top">
+        <div class="cp-title">
+          <h2>Stakeholders</h2>
+          <p>Everyone with a say on this fit-out, counted against the systems on your drawing. Each mark is one party with a say on one system. It is ready to close once that system's questions are answered.</p>
+        </div>
+        <ul class="mk-orders" id="sk-orders" aria-live="polite"></ul>
+      </div>
+      <div class="sk-two">
+        <section class="panel" id="sk-grid"></section>
+        <section class="panel" id="sk-detail" aria-live="polite"></section>
+      </div>
+      <div class="cp-below">
+        <section class="panel" id="sk-queue"></section>
+        <section class="panel" id="sk-lines"></section>
+      </div>
+      <p class="cp-fine">Counts are worked out from your layout, revision 0, and the approvals each system needs. The Employer's five functions, and who holds each answer, are our reading for you to correct. Prepared by CVC Engineers Pte Ltd, working with Claude.</p>
+    </div>
+  </section>
+
   <!-- ═════════ LIVE ROOM: everyone posts here, and a flag changes every screen ═════════ -->
   <section class="mod cp rm" id="m-room" hidden>
     <div class="cp-scroll">
@@ -210,14 +236,15 @@
 
 </div>
 
-<script src="data/project.js?v=11"></script>
+<script src="data/project.js?v=12"></script>
 <script src="data/market.js"></script>
 <script src="assets/vendor/maplibre-gl.js"></script>
-<script src="assets/core.js?v=11"></script>
-<script src="assets/command.js?v=11"></script>
-<script src="assets/cost.js?v=11"></script>
-<script src="assets/market.js?v=11"></script>
-<script src="assets/delivery.js?v=11"></script>
-<script src="assets/room.js?v=11"></script>
+<script src="assets/core.js?v=12"></script>
+<script src="assets/command.js?v=12"></script>
+<script src="assets/cost.js?v=12"></script>
+<script src="assets/market.js?v=12"></script>
+<script src="assets/delivery.js?v=12"></script>
+<script src="assets/stake.js?v=12"></script>
+<script src="assets/room.js?v=12"></script>
 </body>
 </html>

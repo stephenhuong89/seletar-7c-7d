@@ -233,3 +233,27 @@
     window.addEventListener("hashchange", function () { var n = (location.hash || "").slice(1); if (n && n !== current && document.getElementById("m-" + n)) go(n); });
   });
 })();
+
+/* When this platform was last updated, and how often in the past day: read from its public repository, where every update is recorded. */
+(function () {
+  "use strict";
+  var el = document.getElementById("st-upd"), out = document.getElementById("st-upd-t"), wth = document.getElementById("st-upd-w"), repo = window.PROJECT.meta.repo;
+  if (!el || !repo || !window.fetch) return;
+  var KEY = "seletar7cd.upd", d = null;
+  function ago(ms) { var m = Math.max(0, Math.round(ms / 60000)), h = Math.floor(m / 60), dd = Math.floor(h / 24); return m < 1 ? "just now" : m < 60 ? m + " min ago" : h < 24 ? h + " h ago" : dd + (dd === 1 ? " day ago" : " days ago"); }
+  function show() {
+    if (!d || !d.last) return;
+    out.textContent = ago(Date.now() - d.last); wth.textContent = d.ai ? " with Claude" : "";
+    el.title = d.n24 + (d.n24 === 1 ? " update" : " updates") + " in the 24 hours before this page was opened"; el.hidden = false;
+  }
+  try { d = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
+  if (d && Date.now() - d.at < 600000) show();
+  else fetch("https://api.github.com/repos/" + repo + "/commits?per_page=100").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (a) {
+    if (!Array.isArray(a) || !a.length) return;
+    var now = Date.now(), t = function (c) { return Date.parse(c.commit.committer.date); };
+    d = { at: now, last: t(a[0]), n24: a.filter(function (c) { return now - t(c) < 86400000; }).length, ai: /Claude/.test(a[0].commit.message) };
+    try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {}
+    show();
+  }).catch(function () { if (d) show(); });
+  setInterval(show, 30000);
+})();
