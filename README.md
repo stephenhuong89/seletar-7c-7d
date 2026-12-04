@@ -75,7 +75,7 @@ Screen `#answers`, opened by the gold "Open with you" button in the status bar. 
 
 - Each of the 11 questions shows what waits on it: its share of the estimate range (the cost lines tagged with that question, a shared line split equally), the agreements from the Stakeholders arithmetic, and the submissions from Approvals.
 - A saved answer is kept in the browser, ticks its question on every screen, and, where the browser holds the room link, is posted to the shared room as an update from the Employer ("Answer to question N: ..."). Other devices on the room link pick it up and tick the same question. Room posts hold 400 characters, so a long answer is cut there and carried in full by the email.
-- "Email my answers" opens the Employer's own mail program with the set written out; "Download as a file" and "Copy the text" are the other two ways. `answers.to` is the address filled in; it is empty until CVC decides which address to show.
+- "Email my answers" opens the Employer's own mail program with the set written out; "Download as a file" and "Copy the text" are the other two ways. `answers.to` is the address filled in.
 - Nothing is sent by the page itself. The email from the Employer's own mailbox is the record of who answered.
 
 ## Live room
