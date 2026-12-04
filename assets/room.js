@@ -338,6 +338,11 @@
   });
 
   store.onRemote(paint);
+  /* for the other screens: is the room shared, what is in it, and a way to post to it */
+  A.room = {
+    shared: !!store.shared, all: real, on: function (f) { store.onRemote(f); },
+    post: function (p) { store.add({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), t: Date.now(), role: p.role, name: p.name || "", kind: p.kind, zone: p.zone || null, text: p.text, ack: null, closed: null }); paint(); }
+  };
   setInterval(tick, 1000);
   A.mods.room = { on: false, show: function () { paint(); } };
   paint();

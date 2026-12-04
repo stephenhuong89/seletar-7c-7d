@@ -189,6 +189,7 @@
   });
   box.addEventListener("change", function (e) { var n = e.target.dataset.ask; if (n) A.tick(+n, e.target.checked); });
 
+  A.stakeModel = model;
   A.on(function () { if (A.mods.stake.on) paint(); });
   A.mods.stake = { on: false, show: function (arg) { if (arg && arg.zone && ZBY[arg.zone]) sel = { t: "z", id: arg.zone }; paint(); } };
 })();

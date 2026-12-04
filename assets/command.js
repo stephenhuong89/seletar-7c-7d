@@ -233,7 +233,8 @@
         chips(Object.keys(P.cats).map(function (k) { return { id: k, name: P.cats[k].name, color: P.cats[k].color, n: P.zones.filter(function (z) { return z.cat === k; }).length }; }), function (id) { return catOff[id]; }, "cat");
     } else if (layer === "questions") {
       var waiting = P.zones.filter(function (z) { return openOf(z).length; }).length, done = P.asks.length - A.openAsks();
-      h = "<b>" + waiting + " of " + P.zones.length + " systems are waiting on an answer from you.</b> Each answer removes a guess from the budget. Select a system and tick what you have sent." +
+      h = "<b>" + waiting + " of " + P.zones.length + " systems are waiting on an answer from you.</b> Each answer removes a guess from the budget. Select a system to see what it waits on." +
+        "<button type='button' class='linkbtn' data-go='answers'>Answer the questions \u203a</button>" +
         "<div class='meter'><i style='width:" + (done / P.asks.length * 100) + "%'></i></div><small>" + done + " of " + P.asks.length + " answered</small>" +
         key([["#ff5a3c", "Two or more open"], ["#ffd166", "One open"], ["#34d058", "Clear"]]);
     } else if (layer === "approvals") {
@@ -266,7 +267,7 @@
     paint(); card();
   }
   $("#layers").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) setLayer(b.dataset.l); });
-  $("#st-open-btn").onclick = function () { A.go("command"); setLayer("questions"); };
+  $("#st-open-btn").onclick = function () { A.go("answers"); };
 
   /* ---------- the card ---------- */
   function select(id) {
@@ -293,7 +294,7 @@
         "<h3><em>" + z.n + "</em>" + esc(z.name) + "</h3><p>" + esc(z.what) + "</p>" +
         "<h4>What it needs from the building</h4><ul class='needs'>" + z.needs.map(function (n) { return "<li>" + esc(n) + "</li>"; }).join("") + "</ul>" +
         "<h4>Who has to agree</h4><p class='auths'>" + z.auth.map(function (a) { return "<span><b>" + a + "</b>" + esc(P.authorities[a]) + "</span>"; }).join("") + "</p>" +
-        (z.asks.length ? "<h4>Open with you</h4><ul class='asks'>" + z.asks.map(function (n) { return "<li><label><input type='checkbox' data-ask='" + n + "'" + (S.asks[n] ? " checked" : "") + "><span>" + esc(P.asks[n - 1]) + "</span></label></li>"; }).join("") + "</ul>" : "") +
+        (z.asks.length ? "<h4>Open with you</h4><ul class='asks'>" + z.asks.map(function (n) { return "<li><label><input type='checkbox' data-ask='" + n + "'" + (S.asks[n] ? " checked" : "") + "><span>" + esc(P.asks[n - 1]) + "</span></label></li>"; }).join("") + "</ul><button type='button' class='linkbtn' data-ans='" + z.asks.filter(function (n) { return !S.asks[n]; }).concat(z.asks)[0] + "'>Answer here \u203a</button>" : "") +
         (secs.length ? "<h4>Where it sits in the cost estimate</h4><ul class='costs'>" + secs.map(function (s) { return "<li><button type='button' data-sec='" + s.s.ref + "'><b>" + s.s.ref + "</b><span>" + esc(s.s.name) + "</span><em>" + A.short(s.work) + "</em></button></li>"; }).join("") + "</ul>" : "") +
         "<p class='led'>Led by: " + esc(z.lead) + "</p>";
     }
@@ -302,7 +303,8 @@
   }
   $("#card").addEventListener("click", function (e) {
     if (e.target.closest("[data-x]")) { sel = null; selLimit = null; document.body.classList.toggle("explore", view === "plan" || view === "walk"); paint(); card(); return; }
-    var s = e.target.closest("[data-sec]"); if (s) A.go("cost", { open: s.dataset.sec });
+    var s = e.target.closest("[data-sec]"); if (s) { A.go("cost", { open: s.dataset.sec }); return; }
+    var q = e.target.closest("[data-ans]"); if (q) A.go("answers", { q: q.dataset.ans });
   });
   $("#card").addEventListener("change", function (e) { var n = e.target.dataset.ask; if (n) A.tick(+n, e.target.checked); });
 

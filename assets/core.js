@@ -6,7 +6,7 @@
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
   /* ---------- state, kept on this device ---------- */
-  var KEY = "seletar7cd.v2", S = { asks: {}, sw: {}, pm: C.pmDefault, land: C.landAt, cont: 0, gst: false, pri: null, sign: null };
+  var KEY = "seletar7cd.v2", S = { asks: {}, sw: {}, pm: C.pmDefault, land: C.landAt, cont: 0, gst: false, pri: null, sign: null, ans: {}, who: { name: "", email: "" }, sent: 0 };
   try { var saved = JSON.parse(localStorage.getItem(KEY) || "null"); if (saved) Object.keys(S).forEach(function (k) { if (saved[k] != null) S[k] = saved[k]; }); } catch (e) {}
   var subs = [];
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
@@ -215,7 +215,7 @@
 
   window.App = {
     P: P, S: S, $: $, $$: $$, money: money, short: short, calc: calc, baseline: baseline, base0: base0, moved: moved, reset: reset, zoneCost: zoneCost, openAsks: openAsks, SW: SW,
-    on: function (f) { subs.push(f); }, emit: emit, go: go, mods: mods,
+    on: function (f) { subs.push(f); }, emit: emit, save: save, go: go, mods: mods,
     set: function (k, v, what) { S[k] = v; emit(what || k); },
     tick: function (n, on) { if (on) S.asks[n] = 1; else delete S.asks[n]; emit("asks"); },
     flip: function (id, on) { if (on) S.sw[id] = 1; else delete S.sw[id]; emit("sw"); },

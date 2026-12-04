@@ -748,3 +748,37 @@ window.PROJECT.approvals = {
       asks: [], zones: [] }
   ]
 };
+
+/* ==========================================================================
+   YOUR ANSWERS. For each open question: what it settles, and what a good answer looks like.
+   `to` is the address the "Email my answers" button fills in. Leave it empty and the Employer addresses the email.
+   ========================================================================== */
+window.PROJECT.answers = {
+  to: "",
+  use: {
+    1: "Sizes every cable, pipe, duct and plinth. Until it is in, each machine is priced on an allowance.",
+    2: "Sets what the builder supplies and what arrives with the machine, so nothing is priced twice or left out.",
+    3: "The X-ray shielding and the crane loads go into the structural plans and the radiation licence.",
+    4: "Decides the fire rating of the cylinder store and whether a storage licence applies.",
+    5: "Checked against the fire and pollution limits, and decides whether a hazardous substances licence applies.",
+    6: "Decides whether a trade effluent approval, and treatment before discharge, are needed.",
+    7: "Fixes the programme. The approvals and the tender are counted back from it.",
+    8: "The landlord's consent comes first, and its conditions can move the equipment drawn in the yards.",
+    9: "Shows what is already in the building, so we add to it and do not price it as new.",
+    10: "Every heavy machine and the tall store are checked against what the slab can carry.",
+    11: "A real figure from your own site to test our estimate against."
+  },
+  hint: {
+    1: "One line per machine is enough to start: power in kW, cooling water in litres a minute, exhaust air in cubic metres an hour, compressed air, weight in kg. Vendor data sheets can follow by email.",
+    2: "For each machine: new or moving in, and whether its vendor brings the chiller, dust collector or control panel with it.",
+    3: "Name the bay, or mark both on the layout and attach it. For the crane: lifting capacity in tonnes, and the span.",
+    4: "The largest number of full cylinders on site at one time, for each gas.",
+    5: "Product names and the largest quantity kept on site. Safety data sheets can follow by email.",
+    6: "Litres a day from the FPI line, the waterjet and parts cleaning, and whether any of it is treated before it is discharged.",
+    7: "The month the first machine must be running, and any date fixed by a customer or an audit.",
+    8: "One lease or two, when it started, and any fit-out guide or conditions JTC has given you.",
+    9: "Say whether you hold them. If you do not, say so and we will ask JTC for them with your authorisation.",
+    10: "Say whether you hold them. If you do not, say so and we will ask JTC for them with your authorisation.",
+    11: "The total fit-out cost and the floor area, in round figures. It is used only to check our estimate."
+  }
+};
