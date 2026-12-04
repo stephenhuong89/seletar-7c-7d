@@ -227,8 +227,25 @@
     } : null
   };
 
+  /* an open tab keeps itself on the newest published version: version.json is read fresh, and when it is ahead of
+     the scripts this tab loaded, the page reloads. It waits while somebody is typing, and tries each version once. */
+  var BUILD = +((/[?&]v=(\d+)/.exec((document.currentScript || {}).src || "") || [])[1] || 0), lastLook = 0;
+  function fresh() {
+    if (!BUILD || document.hidden || Date.now() - lastLook < 45000) return;
+    var a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
+    if (typing) return;
+    lastLook = Date.now();
+    fetch("version.json?t=" + lastLook, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      var v = j && +j.v, tried = 0;
+      if (!v || v <= BUILD) return;
+      try { tried = +sessionStorage.getItem("seletar7cd.tried") || 0; if (tried >= v) return; sessionStorage.setItem("seletar7cd.tried", v); } catch (e) { return; }
+      location.replace(location.pathname + "?v=" + v + location.hash);
+    }).catch(function () {});
+  }
+  document.addEventListener("visibilitychange", fresh); window.addEventListener("focus", fresh); setInterval(fresh, 120000);
+
   document.addEventListener("DOMContentLoaded", function () {
-    paintStatus(); ticker(); poll(); clock(); setInterval(clock, 1000);
+    paintStatus(); ticker(); poll(); clock(); setInterval(clock, 1000); setTimeout(fresh, 4000);
     var h = (location.hash || "").slice(1); go(h && document.getElementById("m-" + h) ? h : "command");
     window.addEventListener("hashchange", function () { var n = (location.hash || "").slice(1); if (n && n !== current && document.getElementById("m-" + n)) go(n); });
   });

@@ -414,7 +414,9 @@ input[role=switch]:checked::after{transform:translateX(17px)}
 .rg-fun .wk{stroke-width:2;stroke-linecap:round} .rg-fun .wd{stroke:#0b1215;stroke-width:2}
 .wk.me{stroke:var(--gold)} .wd.me{fill:var(--gold)} .wk.ma{stroke:var(--blue)} .wd.ma{fill:var(--blue)} .wk.mb{stroke:var(--amber)} .wd.mb{fill:var(--amber)}
 .sum-note{margin-top:12px;padding:11px 13px;border-radius:14px;background:rgba(255,209,102,.1);border:1px solid rgba(255,209,102,.35);font-size:12.5px;line-height:1.45;color:rgba(255,255,255,.86);max-width:44ch}
-.sum-note b{color:#fff} .linkbtn.inl{display:inline;margin:0}
+.sum-note b{color:#fff}
+.sum-total .sum-note b{display:inline;font-size:inherit;font-weight:650;letter-spacing:0;line-height:inherit;margin:0}
+.sum-total .sum-note .linkbtn{display:block;margin-top:6px} .linkbtn.inl{display:inline;margin:0}
 .rg-fun .hit{cursor:crosshair}
 .rg-fun.sm .ax{font-size:10px}
 .rg-fun .mk-tip{white-space:normal;min-width:190px}

@@ -96,3 +96,7 @@ Screen `#room`, code in `assets/room.js`, roles and worked examples in `data/pro
 - Once the room holds a real post, the worked examples step aside.
 - To start a fresh room (new project stage, or the link has gone to the wrong person): change the key in the Rules tab and give out the new link. The old link stops working at once. To empty a room, delete `/rooms` in the database's Data tab.
 - Anyone holding the room link can post as any role. Locking each role to a person needs sign-in, which is not built.
+
+## Publishing a new version
+
+Raise the `?v=N` on every script and stylesheet tag in `index.html` and write the same number in `version.json`. A tab that is already open reads `version.json` afresh (on focus, and every two minutes) and reloads itself when the number is ahead of the scripts it loaded, so nobody reviews an old copy. It waits while somebody is typing.
