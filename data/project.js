@@ -651,7 +651,7 @@ window.PROJECT.approvals = {
 
     { id: "neap", a: "NEA", st: 2, n: "Pollution control clearance", type: "Plan submission", risk: "care", wk: 6, wd: 3,
       what: "NEA's clearance of the plans for pollution control: the acid fume scrubber and its stack, the FPI line exhaust, dust collectors and exhaust stacks from thermal spray and blasting, the chemical stores, and process waste water.",
-      who: "The qualified person submits the plans. The technical details of the scrubber and its stack come from the scrubber specialist's own engineer.",
+      who: "The qualified person submits the plans. The technical details of the scrubber and its stack are prepared by a specialist professional engineer (mechanical).",
       why: "The dust, fume and effluent figures come from the machine data sheets and the chemical list. Neither has been given, and assumed figures are what NEA queries.",
       lower: "Emission and effluent figures taken from each vendor's data sheet. Exhaust stacks placed away from the neighbouring units.",
       pub: [["Qualified person", "building plans must be prepared and submitted by one", "NEA, Building plan requirements and process, read 4 Dec 2026"],
